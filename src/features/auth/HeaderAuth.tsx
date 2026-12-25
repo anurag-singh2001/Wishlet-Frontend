@@ -6,12 +6,17 @@ import { AccountMenu } from "./AccountMenu";
 import { useAuth } from "./use-auth";
 
 /** Desktop header: "Sign in" (links to the sign-in page) or the account menu. */
-export function HeaderAuth(): React.ReactElement | null {
+export function HeaderAuth({ onDark = false }: { onDark?: boolean }): React.ReactElement | null {
   const { status, native, user } = useAuth();
   if (native || status === "loading") return null;
   if (status === "signedIn" && user) return <AccountMenu />;
   return (
-    <Button href="/signin" variant="ghost" size="sm">
+    <Button
+      href="/signin"
+      variant="ghost"
+      size="sm"
+      className={onDark ? "text-white hover:bg-white/15" : undefined}
+    >
       Sign in
     </Button>
   );

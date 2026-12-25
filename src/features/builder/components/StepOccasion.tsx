@@ -1,6 +1,7 @@
 import React from "react";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui";
+import { SnowCap } from "@/features/festivals/components/SnowCap";
 import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
 import { templatesFor } from "../lib/occasions";
 import type { ApiTemplate } from "../types";
@@ -33,10 +34,11 @@ export function StepOccasion({
               role="radio"
               aria-checked={selected}
               onClick={() => onSelect(o.id)}
-              className={`flex min-h-[76px] items-center gap-3.5 rounded-[20px] bg-surface p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+              className={`relative flex min-h-[76px] items-center gap-3.5 rounded-[20px] bg-surface p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                 selected ? "border-2 border-brand" : "border border-hairline"
               }`}
             >
+              {selected && <SnowCap variant={1} height={20} />}
               <span
                 className="h-11 w-11 flex-none rounded-xl"
                 style={{ background: o.tint }}

@@ -15,6 +15,8 @@ export const CAVEAT = "Caveat";
 export const GREAT_VIBES = "Great Vibes";
 export const BRICOLAGE = "Bricolage Grotesque";
 export const SPACE_GROTESK = "Space Grotesk";
+export const YESEVA = "Yeseva One";
+export const KALAM = "Kalam";
 
 const playfair: StoryFontFamily = {
   family: PLAYFAIR,
@@ -27,6 +29,8 @@ const spaceGrotesk: StoryFontFamily = {
   family: SPACE_GROTESK,
   faces: [{ weight: 400 }, { weight: 700 }],
 };
+const yeseva: StoryFontFamily = { family: YESEVA, faces: [{ weight: 400 }] };
+const kalam: StoryFontFamily = { family: KALAM, faces: [{ weight: 400 }, { weight: 700 }] };
 
 // The first family is the card's base font.
 const STORY_FONTS: Record<string, StoryFontFamily[]> = {
@@ -41,7 +45,7 @@ const STORY_FONTS: Record<string, StoryFontFamily[]> = {
   "sorry-sincere": [playfair, greatVibes],
   "sorry-rain-to-sun": [playfair],
   "diwali-diyas": [playfair, greatVibes],
-  "christmas-snowglobe": [playfair, greatVibes],
+  "christmas-snowglobe": [kalam, yeseva],
   "newyear-midnight": [playfair, bricolage],
 };
 

@@ -13,6 +13,8 @@ export interface LogoProps {
   logoUrl?: string | null;
   /** Replaces the built-in mark (e.g. a festive variant). Ignored when logoUrl is set. */
   mark?: React.ReactNode;
+  /** White wordmark for dark backgrounds. */
+  onDark?: boolean;
 }
 
 export function Logo({
@@ -22,6 +24,7 @@ export function Logo({
   appName = "Wishlet",
   logoUrl,
   mark,
+  onDark = false,
 }: LogoProps): React.JSX.Element {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
@@ -60,7 +63,10 @@ export function Logo({
       )}
       {wordmark && (
         <span
-          className="font-display font-extrabold tracking-tight text-ink"
+          className={cn(
+            "font-display font-extrabold tracking-tight",
+            onDark ? "text-white" : "text-ink",
+          )}
           style={{ fontSize: Math.round(size * 0.7) }}
         >
           {appName}

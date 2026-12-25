@@ -15,6 +15,12 @@
 - Reuse `components/animations/` (AmbientGlow, FloatingParticles) and `WishletBranding`.
 - Use `/new-template` to add one.
 
+## Festival looks
+
+- A pack in `src/features/festivals/packs/` with a `scene` (landscape, treeline, feature art, `snow`) gets the full illustrated site: hero, header, feature card, steps, gift band, footer, app home. Packs without one use the simpler decor panel. Christmas is the reference.
+- To give another occasion this look: draw its art with the helpers in `scripts/festive-art/` into `public/festive/<id>/`, then add `scene` to its pack.
+- Test a look with `?festival=<id>`.
+
 ## Next.js 16 note
 
 APIs differ from older versions (async `params`, etc.). When unsure, grep `node_modules/next/dist/docs/` for the specific API instead of guessing.

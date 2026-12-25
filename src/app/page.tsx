@@ -16,9 +16,12 @@ export default function Home(): React.JSX.Element {
   return (
     <div className="flex min-h-screen flex-col bg-ground">
       <AnnouncementBanner />
-      <Header />
-      <main className="flex-1">
+      {/* A festive header overlays the hero, so both share this positioned box. */}
+      <div className="relative">
+        <Header />
         <Hero />
+      </div>
+      <main className="flex-1">
         <Occasions />
         <HowItWorks />
         <CtaBand />

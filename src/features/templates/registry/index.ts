@@ -84,7 +84,7 @@ export const templateRegistry: Record<string, TemplateConfig> = {
     id: "christmas-snowglobe",
     name: "Snow Globe",
     occasion: "christmas",
-    description: "A twinkling snow globe, falling snow and a little pine under the stars.",
+    description: "Tap or shake a snow globe to reveal your photo and a handwritten letter.",
     component: lazy(() => import("../templates/christmas-snowglobe")),
   },
   "newyear-midnight": {

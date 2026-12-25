@@ -1,4 +1,4 @@
-export type ParticleKind = "confetti" | "petals" | "sparkles" | "motes";
+export type ParticleKind = "confetti" | "petals" | "sparkles" | "motes" | "snow";
 
 interface Particle {
   x: number;
@@ -16,6 +16,7 @@ const COLORS: Record<ParticleKind, string[]> = {
   petals: ["#fda4af", "#fb7185", "#fecdd3", "#f9a8d4"],
   sparkles: ["#fcd34d", "#fde68a", "#fbbf24", "#86a96b", "#a3b18a"],
   motes: ["#ffffff", "#e0e7ff", "#fef3c7"],
+  snow: ["#ffffff", "#e6f1f3"],
 };
 
 export function kindForOccasion(occasion: string): ParticleKind {
@@ -23,6 +24,7 @@ export function kindForOccasion(occasion: string): ParticleKind {
     return "confetti";
   }
   if (occasion === "anniversary") return "petals";
+  if (occasion === "christmas") return "snow";
   if (occasion === "thank-you" || occasion === "thankyou" || occasion === "diwali") {
     return "sparkles";
   }

@@ -1,108 +1,163 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { preload } from "react-dom";
 import { motion } from "framer-motion";
+import { Moon } from "@/features/festivals/components/SceneBackdrop";
+import { SnowCanvas } from "@/features/festivals/components/SnowCanvas";
 import { WishPhoto } from "../components/WishPhoto";
 
-// Deterministic snowflakes (no Math.random, so server and client markup match).
-const FLAKES = Array.from({ length: 28 }, (_, i) => ({
-  x: (i * 37) % 100,
-  size: 2 + (i % 4),
-  dur: 9 + (i % 5) * 2,
-  delay: (i * 0.7) % 8,
-  drift: i % 2 ? 14 : -14,
-}));
+const ART = "/festive/christmas";
+export const TITLE_FONT = { fontFamily: "var(--font-yeseva), serif" };
+export const HAND_FONT = { fontFamily: "var(--font-kalam), cursive" };
 
-/** Full-screen snowfall; a light static dusting under reduced motion. */
-export function Snowfall({ reduced }: { reduced: boolean }): React.JSX.Element {
-  return (
-    <>
-      {FLAKES.map((f, i) =>
-        reduced ? (
-          <span
-            key={i}
-            className="absolute rounded-full bg-white/60"
-            style={{ left: `${f.x}%`, top: `${(i * 53) % 100}%`, width: f.size, height: f.size }}
-          />
-        ) : (
-          <motion.span
-            key={i}
-            className="absolute -top-2 rounded-full bg-white/80"
-            style={{ left: `${f.x}%`, width: f.size, height: f.size }}
-            animate={{ y: ["0vh", "105vh"], x: [0, f.drift, 0] }}
-            transition={{ duration: f.dur, repeat: Infinity, ease: "linear", delay: f.delay }}
-          />
-        ),
-      )}
-    </>
-  );
+/** Fetches the art and photo up front, so the globe is ready the moment it is opened. */
+export function preloadArt(photoUrl?: string): void {
+  for (const name of photoUrl ? ["globe", "globe-photo"] : ["globe"]) {
+    preload(`${ART}/${name}.svg`, { as: "image", fetchPriority: "high" });
+  }
+  if (photoUrl) preload(photoUrl, { as: "image" });
 }
 
-/** A simple layered pine with a gold star and a few baubles. */
-export function PineTree({ size }: { size: number }): React.JSX.Element {
+/** Night sky, treeline and snowfall behind the whole wish. */
+export function Night({ gust }: { gust: number }): React.JSX.Element {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M50 12 L74 46 H26 Z" fill="#2F7A4E" />
-      <path d="M50 28 L80 66 H20 Z" fill="#256A42" />
-      <path d="M50 46 L86 86 H14 Z" fill="#1D5A37" />
-      <rect x="45" y="86" width="10" height="9" rx="1.5" fill="#7A4A2A" />
-      <path
-        d="M50 3 l2.6 5.4 5.9.8-4.3 4.1 1 5.8L50 16.4l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"
-        fill="#E9B949"
+    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+      <Moon className="right-8 top-10 h-10 w-10" />
+      <div
+        className="absolute inset-x-0 bottom-0 h-[150px] bg-cover bg-bottom"
+        style={{ backgroundImage: `url(${ART}/trees.svg)` }}
       />
-      <circle cx="40" cy="42" r="3" fill="#E33A4F" />
-      <circle cx="60" cy="58" r="3" fill="#E9B949" />
-      <circle cx="36" cy="74" r="3" fill="#5AA9E6" />
-      <circle cx="64" cy="78" r="3" fill="#E33A4F" />
-    </svg>
+      <SnowCanvas gust={gust} />
+    </div>
   );
 }
 
 interface GlobeProps {
-  photoUrl: string | null;
+  name: string;
+  /** Shown inside the glass; without one (or if it fails to load) a village fills the globe. */
+  photoUrl?: string | null;
   reduced: boolean;
+  shaking?: boolean;
 }
 
-/** Glass snow globe on a gold base; the photo (or a pine) sits inside with swirling snow. */
-export function SnowGlobe({ photoUrl, reduced }: GlobeProps): React.JSX.Element {
+/** Glass snow globe with the recipient's name on its wooden base. Fills its parent's width. */
+export function SnowGlobe({ name, photoUrl, reduced, shaking }: GlobeProps): React.JSX.Element {
+  const [failed, setFailed] = useState(false);
+  const photo = photoUrl && !failed ? photoUrl : null;
+  const plate = name.length > 9 ? "5cqw" : name.length > 6 ? "6cqw" : "7.6cqw";
   return (
-    <div className="relative flex flex-col items-center">
-      <motion.div
-        className="relative h-[200px] w-[200px] overflow-hidden rounded-full border-2 border-white/40 bg-[radial-gradient(circle_at_50%_35%,#2b5d78_0%,#123247_70%)] shadow-[0_0_50px_rgba(173,216,230,0.35),inset_0_-12px_30px_rgba(0,0,0,0.35)]"
-        animate={reduced ? undefined : { rotate: [0, -2, 2, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <div className="absolute inset-0 flex items-center justify-center pb-6">
-          {photoUrl ? (
-            <div className="h-28 w-28 overflow-hidden rounded-full border-4 border-[#E9B949]">
-              <WishPhoto src={photoUrl} alt="A festive memory" className="h-full w-full" />
-            </div>
-          ) : (
-            <PineTree size={120} />
-          )}
-        </div>
-        <div className="absolute inset-x-0 bottom-0 h-10 rounded-[50%_50%_0_0] bg-white/90" />
-        {FLAKES.slice(0, 14).map((f, i) => (
-          <motion.span
-            key={i}
-            className="absolute rounded-full bg-white"
-            style={{
-              left: `${10 + ((f.x * 0.8) % 80)}%`,
-              top: `${(i * 29) % 70}%`,
-              width: 3,
-              height: 3,
-            }}
-            animate={reduced ? undefined : { y: [0, 40, 0], opacity: [0.9, 0.4, 0.9] }}
-            transition={{
-              duration: f.dur / 2,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: f.delay / 2,
-            }}
+    <div
+      className={`relative aspect-[360/440] w-full origin-[50%_95%] drop-shadow-[0_0_40px_rgba(255,199,102,0.36)] [container-type:inline-size] ${
+        shaking ? "animate-globe-shake" : ""
+      }`}
+    >
+      {photo && (
+        <motion.div
+          className="absolute left-[8.4%] top-[3.5%] aspect-square w-[83.2%] overflow-hidden rounded-full bg-[#134244]"
+          initial={reduced ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: 0.3 }}
+        >
+          <WishPhoto
+            src={photo}
+            alt="A photo shared with this wish"
+            className="h-full w-full"
+            onFail={() => setFailed(true)}
           />
-        ))}
-        <div className="absolute left-8 top-6 h-14 w-6 -rotate-[25deg] rounded-full bg-white/25 blur-[2px]" />
-      </motion.div>
-      <div className="-mt-3 h-10 w-[170px] rounded-b-2xl rounded-t-md bg-[linear-gradient(180deg,#f2cf6b_0%,#b9862b_100%)] shadow-[0_8px_20px_rgba(0,0,0,0.35)]" />
+        </motion.div>
+      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`${ART}/${photo ? "globe-photo" : "globe"}.svg`}
+        alt=""
+        className="relative h-full w-full"
+      />
+      <span
+        style={{ ...TITLE_FONT, fontSize: plate }}
+        className="absolute left-[30%] top-[78.6%] flex h-[10.5%] w-[40%] items-center justify-center text-[#4a2311]"
+      >
+        <span className="line-clamp-2 break-words px-1.5 leading-[1.15]">{name}</span>
+      </span>
     </div>
   );
+}
+
+function Stamp(): React.JSX.Element {
+  return (
+    <svg
+      viewBox="0 0 54 64"
+      width="54"
+      height="64"
+      aria-hidden="true"
+      className="absolute right-4 top-4"
+    >
+      <rect
+        x="2"
+        y="2"
+        width="50"
+        height="60"
+        fill="#fff"
+        stroke="#B3122E"
+        strokeWidth="2"
+        strokeDasharray="4 3"
+      />
+      <rect x="8" y="8" width="38" height="48" fill="#12382F" />
+      <path d="M27 14l8 13h-4l7 11h-5l7 11H14l7-11h-5l7-11h-4z" fill="#EAF3F1" />
+      <rect x="25" y="49" width="4" height="5" fill="#7A4A2A" />
+    </svg>
+  );
+}
+
+/** The message as a handwritten letter; grows with long messages. */
+export function Letter({
+  to,
+  from,
+  message,
+}: {
+  to: string;
+  from: string;
+  message: string;
+}): React.JSX.Element {
+  const tilt = message.length > 200 ? "-rotate-[0.4deg]" : "-rotate-1";
+  return (
+    <div
+      style={HAND_FONT}
+      className={`relative w-full rounded-md bg-[#fffbf2] px-6 pb-6 pt-7 text-left text-[#2a2320] shadow-[0_14px_30px_rgba(3,14,13,0.45)] ${tilt}`}
+    >
+      <Stamp />
+      <p className="min-h-[52px] break-words pr-[72px] text-2xl font-bold leading-[1.3]">
+        Dear {to},
+      </p>
+      <p className="mt-2.5 whitespace-pre-wrap break-words text-[19px] leading-[1.55]">{message}</p>
+      <p className="mt-4 text-[19px] leading-[1.4]">With love and cheer,</p>
+      <p className="break-words text-[25px] font-bold leading-[1.3] text-[#b3122e]">{from}</p>
+    </div>
+  );
+}
+
+const SHAKE_FORCE = 14;
+
+/**
+ * Calls `onShake` when the phone is shaken. Returns true once the device is known to report
+ * motion (iOS needs a permission prompt, so there it stays false and tapping is the way in).
+ */
+export function usePhoneShake(active: boolean, onShake: () => void): boolean {
+  const [supported, setSupported] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    let last: { x: number; y: number; z: number } | null = null;
+    const onMotion = (e: DeviceMotionEvent): void => {
+      const a = e.accelerationIncludingGravity;
+      if (a?.x == null || a.y == null || a.z == null) return;
+      const now = { x: a.x, y: a.y, z: a.z };
+      setSupported(true);
+      if (last && Math.hypot(now.x - last.x, now.y - last.y, now.z - last.z) > SHAKE_FORCE) {
+        onShake();
+      }
+      last = now;
+    };
+    window.addEventListener("devicemotion", onMotion);
+    return () => window.removeEventListener("devicemotion", onMotion);
+  }, [active, onShake]);
+  return supported;
 }

@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft, X } from "lucide-react";
+import { useFestivalScene } from "@/features/festivals/components/FestivalProvider";
 import type { BuilderStep } from "../types";
 
 interface BuilderHeaderProps {
@@ -13,6 +14,7 @@ const ICON_BTN =
   "flex h-11 w-11 items-center justify-center rounded-full text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export function BuilderHeader({ step, onBack, onPreview }: BuilderHeaderProps): React.ReactElement {
+  const candy = useFestivalScene()?.snow === true;
   return (
     <header className="safe-top border-b border-hairline bg-ground px-5 pb-3 pt-3">
       <div className="flex items-center justify-between">
@@ -44,10 +46,14 @@ export function BuilderHeader({ step, onBack, onPreview }: BuilderHeaderProps): 
         aria-valuemin={1}
         aria-valuemax={3}
         aria-valuenow={step}
-        className="mt-3 h-1.5 rounded-full bg-hairline"
+        className={`mt-3 rounded-full bg-hairline ${candy ? "h-2.5" : "h-1.5"}`}
       >
         <div
-          className="h-full rounded-full bg-brand transition-[width] duration-300 motion-reduce:transition-none"
+          className={`h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none ${
+            candy
+              ? "border border-brand bg-[repeating-linear-gradient(120deg,var(--color-brand)_0_9px,#fff_9px_15px)]"
+              : "bg-brand"
+          }`}
           style={{ width: `${(step / 3) * 100}%` }}
         />
       </div>

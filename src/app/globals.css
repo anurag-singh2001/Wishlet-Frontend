@@ -39,6 +39,33 @@
       transform: none;
     }
   }
+
+  --animate-twinkle: twinkle 2.6s ease-in-out infinite;
+  @keyframes twinkle {
+    50% {
+      opacity: 0.04;
+    }
+  }
+
+  --animate-globe-shake: globe-shake 0.8s ease-in-out 2;
+  @keyframes globe-shake {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    15% {
+      transform: rotate(-11deg);
+    }
+    35% {
+      transform: rotate(10deg);
+    }
+    55% {
+      transform: rotate(-8deg);
+    }
+    75% {
+      transform: rotate(5deg);
+    }
+  }
 }
 
 html {

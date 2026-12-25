@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useSyncExternalStore } from "react";
 import { resolveActiveFestival } from "../lib/resolve";
-import type { FestivalPack } from "../types";
+import type { FestivalPack, FestivalScene } from "../types";
 
 const LiveFestivalContext = createContext<string | null>(null);
 
@@ -31,4 +31,9 @@ export function useActiveFestival(): FestivalPack | null {
   const live = useContext(LiveFestivalContext);
   const preview = useSyncExternalStore(noopSubscribe, readPreview, serverPreview);
   return resolveActiveFestival(preview, live);
+}
+
+/** The active festival's illustrated look, or null when there is none. */
+export function useFestivalScene(): FestivalScene | null {
+  return useActiveFestival()?.scene ?? null;
 }
