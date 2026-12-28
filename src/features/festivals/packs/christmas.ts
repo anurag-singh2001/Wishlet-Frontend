@@ -23,6 +23,7 @@ export const CHRISTMAS: FestivalPack = {
     landscape: "/festive/christmas/scene.svg",
     treeline: "/festive/christmas/treeline.svg",
     footer: "#0B2420",
+    softText: "#E4EEEB",
     feature: "/festive/christmas/feature.svg",
     effect: "snow",
   },

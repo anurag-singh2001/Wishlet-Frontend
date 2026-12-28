@@ -54,7 +54,7 @@ export function Header(): React.JSX.Element {
           ))}
           <HeaderAuth onDark={onDark} />
           <span className="relative">
-            <SceneCap variant={1} height={14} />
+            <SceneCap variant={1} height={14} snowOnly />
             <Button
               href="/build"
               size="sm"

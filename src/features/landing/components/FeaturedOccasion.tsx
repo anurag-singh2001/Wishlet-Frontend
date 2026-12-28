@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ConfettiCap } from "@/features/festivals/components/ConfettiCap";
 import type { FestivalScene } from "@/features/festivals/types";
 import { designsLabel } from "../lib/occasion-icons";
 
@@ -49,6 +50,10 @@ function Invitation(): React.JSX.Element {
         className="absolute inset-0 bg-brand transition-colors group-hover:bg-brand-hover"
         style={{ clipPath: deco(9) }}
       />
+      {/* Inset to the straight run between the stepped corners. */}
+      <span className="absolute inset-x-8 top-0">
+        <ConfettiCap variant={0} scale={1.15} />
+      </span>
     </span>
   );
 }

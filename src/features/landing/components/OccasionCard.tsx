@@ -5,7 +5,7 @@ import { designsLabel, type LandingOccasion } from "../lib/occasion-icons";
 
 const THEMED = {
   snow: "border-[#D3E2E4] bg-[#EFF5F5] pt-8 md:pt-9",
-  fireworks: "border-[#EBDDB4] bg-[#FFFDF6] pt-6 md:pt-8",
+  fireworks: "border-[#EBDDB4] bg-[#FFFDF6]",
 } as const;
 
 export function OccasionCard({
@@ -25,7 +25,7 @@ export function OccasionCard({
         effect ? THEMED[effect] : "border-hairline bg-surface"
       }`}
     >
-      <SceneCap variant={index} height={26} />
+      <SceneCap variant={index} height={26} snowOnly />
       <span
         className="flex h-10 w-10 items-center justify-center rounded-[12px] md:h-12 md:w-12 md:rounded-control"
         style={{ background: o.bg }}

@@ -42,14 +42,17 @@ export function SceneHero({
       )}
       <div
         className={`relative mx-auto flex max-w-[1200px] flex-col items-center px-5 pt-[148px] md:flex-row md:items-start md:justify-between md:gap-10 md:px-8 md:pt-[204px] ${
-          midnight ? "gap-[230px]" : "gap-9"
+          midnight ? "gap-[190px]" : "gap-9"
         }`}
       >
         <div className="flex w-full flex-col md:max-w-[590px] md:pt-9">
           <h1 className="font-display text-[44px] font-extrabold leading-[1.03] tracking-[-0.03em] lg:text-[68px]">
             {hero.headline}
           </h1>
-          <p className="mb-7 mt-5 max-w-[500px] text-[17px] leading-[1.55] text-[#E4EEEB] md:text-[19px]">
+          <p
+            className="mb-7 mt-5 max-w-[500px] text-[17px] leading-[1.55] md:text-[19px]"
+            style={{ color: scene.softText }}
+          >
             {hero.subtitle}
           </p>
           <span className="relative self-start">

@@ -38,7 +38,7 @@ export function StepOccasion({
                 selected ? "border-2 border-brand" : "border border-hairline"
               }`}
             >
-              {selected && <SceneCap variant={1} height={20} />}
+              {selected && <SceneCap variant={1} height={20} snowOnly />}
               <span
                 className="h-11 w-11 flex-none rounded-xl"
                 style={{ background: o.tint }}

@@ -23,6 +23,7 @@ export const NEW_YEAR: FestivalPack = {
     landscape: "/festive/newyear/scene.svg",
     treeline: "/festive/newyear/skyline.svg",
     footer: "#0B1030",
+    softText: "#F5EBD2",
     feature: "/festive/newyear/feature.svg",
     effect: "fireworks",
   },

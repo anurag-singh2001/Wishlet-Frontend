@@ -4,13 +4,13 @@ import { FireworksCanvas } from "./FireworksCanvas";
 // The clock tower is 130 units right of the landscape's centre and its dial 378 above the base.
 // On phones the art is lifted so the dial clears the top of the demo phone in front of it.
 const HERO_ART =
-  "inset-0 max-md:bottom-[237px] bg-no-repeat bg-[length:auto_860px] bg-[position:calc(50%-124px)_bottom] md:bg-cover md:bg-bottom 2xl:bg-[position:50%_calc(100%+120px)]";
+  "inset-0 max-md:bottom-[305px] bg-no-repeat bg-[length:auto_680px] bg-[position:calc(50%-98px)_bottom] md:bg-cover md:bg-bottom 2xl:bg-[position:50%_calc(100%+120px)]";
 const APP_ART =
   "inset-0 bg-no-repeat bg-[length:max(100%,660px)_auto] bg-[position:calc(50%-20px)_bottom]";
 
 // Fireworks keep to the open sky so they never run behind the words.
 const HERO_SKY =
-  "bottom-[575px] left-0 h-[215px] w-full md:bottom-auto md:left-[45%] md:top-[60px] md:h-[430px] md:w-[29%]";
+  "bottom-[575px] left-0 h-[170px] w-full md:bottom-auto md:left-[45%] md:top-[60px] md:h-[430px] md:w-[29%]";
 const HERO_SKY_RIGHT = "right-0 top-[60px] h-[430px] w-[24%] max-md:hidden";
 const APP_SKY = "bottom-[70px] left-0 h-[130px] w-full";
 
@@ -28,7 +28,7 @@ export function MidnightBackdrop({
   const hero = place === "hero";
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {hero && <div className="absolute inset-x-0 bottom-0 h-[238px] bg-[#0A1036] md:hidden" />}
+      {hero && <div className="absolute inset-x-0 bottom-0 h-[306px] bg-[#0A1036] md:hidden" />}
       <div
         className={`absolute ${hero ? HERO_ART : APP_ART}`}
         style={{ backgroundImage: `url(${scene.landscape})` }}

@@ -22,6 +22,8 @@ export interface FestivalScene {
   /** Decorative strip that ends the page; its base colour is `footer`. */
   treeline: string;
   footer: string;
+  /** Small text on the dark hero and footer. */
+  softText: string;
   /** Hero object of the festival, shown on its occasion card (360x440 art). */
   feature: string;
   /** Moving sky, plus what settles on buttons and cards: snow caps or confetti. */

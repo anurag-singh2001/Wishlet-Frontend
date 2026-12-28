@@ -12,8 +12,8 @@ export function Footer(): React.JSX.Element {
   const scene = useFestivalScene();
   return (
     <footer
-      className={scene ? "text-[#E4EEEB]" : "border-t border-hairline text-muted"}
-      style={scene ? { background: scene.footer } : undefined}
+      className={scene ? undefined : "border-t border-hairline text-muted"}
+      style={scene ? { background: scene.footer, color: scene.softText } : undefined}
     >
       {scene && (
         <div
