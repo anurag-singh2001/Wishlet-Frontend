@@ -47,6 +47,14 @@
     }
   }
 
+  --animate-confetti-bob: confetti-bob 3.2s ease-in-out infinite;
+  @keyframes confetti-bob {
+    50% {
+      translate: 0 7px;
+      rotate: 28deg;
+    }
+  }
+
   --animate-globe-shake: globe-shake 0.8s ease-in-out 2;
   @keyframes globe-shake {
     0%,

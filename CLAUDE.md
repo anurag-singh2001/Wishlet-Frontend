@@ -17,8 +17,9 @@
 
 ## Festival looks
 
-- A pack in `src/features/festivals/packs/` with a `scene` (landscape, treeline, feature art, `snow`) gets the full illustrated site: hero, header, feature card, steps, gift band, footer, app home. Packs without one use the simpler decor panel. Christmas is the reference.
+- A pack in `src/features/festivals/packs/` with a `scene` (landscape, treeline, feature art, `effect`) gets the full illustrated site: hero, header, feature card, steps, gift band, footer, app home. Packs without one use the simpler decor panel. Christmas (`effect: "snow"`) and New Year (`effect: "fireworks"`) are the references; a new `effect` needs its cap, backdrop, steps and closing band.
 - To give another occasion this look: draw its art with the helpers in `scripts/festive-art/` into `public/festive/<id>/`, then add `scene` to its pack.
+- In art used by a story card, use `fill-opacity`, never `opacity`: each `opacity` becomes its own layer and the edge render takes 20s instead of 2s.
 - Test a look with `?festival=<id>`.
 
 ## Next.js 16 note

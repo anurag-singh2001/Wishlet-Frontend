@@ -32,47 +32,6 @@ export function Bubbles({ reduced }: { reduced: boolean }): React.JSX.Element {
   );
 }
 
-const RAYS = Array.from({ length: 16 }, (_, i) => (i * Math.PI * 2) / 16);
-
-interface FireworkProps {
-  x: string;
-  y: string;
-  r: number;
-  color: string;
-  delay: number;
-  reduced: boolean;
-}
-
-/** One firework burst that blooms and fades on a loop. */
-export function Firework({ x, y, r, color, delay, reduced }: FireworkProps): React.JSX.Element {
-  const s = r * 2 + 8;
-  return (
-    <motion.svg
-      width={s}
-      height={s}
-      viewBox={`${-r - 4} ${-r - 4} ${s} ${s}`}
-      className="absolute -translate-x-1/2 -translate-y-1/2"
-      style={{ left: x, top: y }}
-      initial={reduced ? { opacity: 0.45 } : { opacity: 0, scale: 0.2 }}
-      animate={reduced ? undefined : { opacity: [0, 1, 0.7, 0], scale: [0.2, 1, 1.08, 1.12] }}
-      transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 2.4, delay }}
-    >
-      {RAYS.map((a) => (
-        <line
-          key={a}
-          x1={Math.cos(a) * r * 0.3}
-          y1={Math.sin(a) * r * 0.3}
-          x2={Math.cos(a) * r}
-          y2={Math.sin(a) * r}
-          stroke={color}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      ))}
-    </motion.svg>
-  );
-}
-
 /** Two champagne flutes clinking, with a little spark where they meet. */
 export function Flutes({ size }: { size: number }): React.JSX.Element {
   const glass = (

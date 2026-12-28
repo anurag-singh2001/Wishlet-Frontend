@@ -7,7 +7,6 @@ import { useActiveFestival } from "./FestivalProvider";
 // Packs without a `scene`. One lazy chunk per pack; nothing loads when no festival is active.
 const DECOR: Record<string, ComponentType> = {
   diwali: dynamic(() => import("../packs/diwali-decor")),
-  newyear: dynamic(() => import("../packs/newyear-decor")),
 };
 
 /** Decorative overlay for the active festival; place inside a `relative overflow-hidden` box. */

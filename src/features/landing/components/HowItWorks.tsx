@@ -16,15 +16,15 @@ const STEPS: Step[] = [
 ];
 
 export function HowItWorks(): React.JSX.Element {
-  const festive = useFestivalScene() !== null;
+  const effect = useFestivalScene()?.effect;
   return (
     <section id="how" className="mt-4 scroll-mt-4 border-y border-hairline bg-surface md:mt-0">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-5 py-8 md:gap-8 md:px-8 md:py-[72px]">
         <h2 className="font-display text-[28px] font-extrabold leading-[1.15] [text-wrap:balance] md:text-[40px] md:tracking-[-0.02em]">
           Three steps. One minute.
         </h2>
-        {festive ? (
-          <FestiveSteps steps={STEPS} />
+        {effect ? (
+          <FestiveSteps steps={STEPS} effect={effect} />
         ) : (
           <ol className="grid gap-5 md:grid-cols-3 md:gap-6">
             {STEPS.map((s, i) => (

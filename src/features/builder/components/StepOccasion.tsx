@@ -1,7 +1,7 @@
 import React from "react";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui";
-import { SnowCap } from "@/features/festivals/components/SnowCap";
+import { SceneCap } from "@/features/festivals/components/SceneCap";
 import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
 import { templatesFor } from "../lib/occasions";
 import type { ApiTemplate } from "../types";
@@ -38,7 +38,7 @@ export function StepOccasion({
                 selected ? "border-2 border-brand" : "border border-hairline"
               }`}
             >
-              {selected && <SnowCap variant={1} height={20} />}
+              {selected && <SceneCap variant={1} height={20} />}
               <span
                 className="h-11 w-11 flex-none rounded-xl"
                 style={{ background: o.tint }}

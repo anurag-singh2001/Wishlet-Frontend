@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useFestivalScene } from "@/features/festivals/components/FestivalProvider";
 import { GiftBand } from "./GiftBand";
+import { PopperBand } from "./PopperBand";
 
 const TITLE = "Someone's day is about to get better.";
 const BODY = "Make their wish now. It's free.";
 
 export function CtaBand(): React.JSX.Element {
   const scene = useFestivalScene();
+  if (scene?.effect === "fireworks") return <PopperBand title={TITLE} body={BODY} />;
   if (scene) return <GiftBand title={TITLE} body={BODY} />;
   return (
     <section className="mx-auto max-w-[1200px] px-5 py-8 md:px-8 md:py-20">

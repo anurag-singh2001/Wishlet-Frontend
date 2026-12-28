@@ -24,8 +24,8 @@ export interface FestivalScene {
   footer: string;
   /** Hero object of the festival, shown on its occasion card (360x440 art). */
   feature: string;
-  /** Falling snow and snow caps on buttons and cards. */
-  snow: boolean;
+  /** Moving sky, plus what settles on buttons and cards: snow caps or confetti. */
+  effect: "snow" | "fireworks";
 }
 
 export interface FestivalPack {

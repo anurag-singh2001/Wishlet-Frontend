@@ -1,12 +1,14 @@
 "use client";
 import React from "react";
+import { preload } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import type { TemplateProps } from "../types";
 import { bricolage, playfair } from "../kit/fonts";
 import { newYearFor } from "../kit/new-year";
 import { WishPhoto } from "../components/WishPhoto";
 import { WishletBranding } from "../components/WishletBranding";
-import { Bubbles, Firework, Flutes } from "./newyear-midnight-parts";
+import { FireworksCanvas } from "@/features/festivals/components/FireworksCanvas";
+import { Bubbles, Flutes } from "./newyear-midnight-parts";
 
 const DISPLAY = { fontFamily: "var(--font-bricolage), sans-serif" };
 const SERIF = { fontFamily: "var(--font-playfair), serif" };
@@ -19,6 +21,7 @@ export default function NewYearMidnight({
   message,
   photos,
 }: TemplateProps): React.JSX.Element {
+  preload("/festive/newyear/scene.svg", { as: "image" });
   const reduced = useReducedMotion() ?? false;
   const photoUrl = photos && photos.length > 0 ? photos[0] : null;
   const year = newYearFor();
@@ -34,13 +37,13 @@ export default function NewYearMidnight({
 
   return (
     <div
-      className={`${bricolage.variable} ${playfair.variable} relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#0b1026_0%,#1a1640_60%,#2a1f4d_100%)] px-6 pb-28 pt-16 text-[#f7f6fb]`}
+      className={`${bricolage.variable} ${playfair.variable} relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#070b22] px-6 pb-48 pt-14 text-[#f7f6fb]`}
     >
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-        <Firework x="18%" y="14%" r={40} color="#E8B931" delay={0.2} reduced={reduced} />
-        <Firework x="82%" y="22%" r={52} color="#FF4F8B" delay={1.4} reduced={reduced} />
-        <Firework x="74%" y="62%" r={30} color="#7DD3FC" delay={2.6} reduced={reduced} />
-        <Firework x="14%" y="70%" r={34} color="#E8B931" delay={3.4} reduced={reduced} />
+        <div className="absolute inset-0 bg-[url(/festive/newyear/scene.svg)] bg-[length:max(640px,calc(100%+265px))_auto] bg-[position:right_-235px_bottom_0] bg-no-repeat sm:bg-[length:max(120%,1300px)_auto] sm:bg-[position:calc(50%+130px)_bottom]" />
+        {/* Keeps the words clear of the lit windows. */}
+        <div className="absolute inset-0 hidden bg-[radial-gradient(ellipse_300px_62%_at_50%_50%,rgba(7,11,34,0.86)_40%,transparent)] sm:block" />
+        <FireworksCanvas bursts={3} className="inset-x-0 top-0 h-[230px] w-full opacity-90" />
         <Bubbles reduced={reduced} />
       </div>
 
@@ -97,8 +100,8 @@ export default function NewYearMidnight({
           <p className="break-words text-2xl font-semibold">{senderName}</p>
         </motion.div>
 
-        <motion.div {...rise(2.5)} className="mt-10">
-          <WishletBranding theme="gold" />
+        <motion.div {...rise(2.5)} className="mt-8">
+          <WishletBranding theme="gold" className="rounded-full bg-[#070b22]/85 !py-0" />
         </motion.div>
       </main>
     </div>

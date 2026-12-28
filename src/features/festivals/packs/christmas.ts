@@ -24,7 +24,7 @@ export const CHRISTMAS: FestivalPack = {
     treeline: "/festive/christmas/treeline.svg",
     footer: "#0B2420",
     feature: "/festive/christmas/feature.svg",
-    snow: true,
+    effect: "snow",
   },
   bannerText: "Merry Christmas! 🎄 Send a cosy wish to someone you love.",
   appIconAlias: "Christmas",

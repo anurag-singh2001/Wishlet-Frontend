@@ -11,7 +11,7 @@ export function Moon({ className = "" }: { className?: string }): React.JSX.Elem
   );
 }
 
-/** Landscape, moon and snowfall behind a festive header. Parent: `relative overflow-hidden`. */
+/** Snowy landscape, moon and snowfall behind a festive header. Parent: `relative overflow-hidden`. */
 export function SceneBackdrop({
   scene,
   moonClass,
@@ -30,7 +30,7 @@ export function SceneBackdrop({
       />
       <Moon className={moonClass} />
       {children}
-      {scene.snow && <SnowCanvas />}
+      <SnowCanvas />
     </div>
   );
 }

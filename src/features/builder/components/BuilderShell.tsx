@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Button, Sheet } from "@/components/ui";
 import { trackCreateWishStarted } from "@/lib/analytics";
 import { AnnouncementBanner } from "@/features/site-config/components/AnnouncementBanner";
-import { SnowCap } from "@/features/festivals/components/SnowCap";
+import { SceneCap } from "@/features/festivals/components/SceneCap";
 import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
 import { useGenerateWish } from "../hooks/use-generate-wish";
 import { DEFAULT_GROUP_LABEL } from "./AudienceField";
@@ -167,7 +167,7 @@ export function BuilderShell(): React.ReactElement {
             </p>
           )}
           <div className="relative">
-            <SnowCap variant={2} />
+            <SceneCap variant={2} />
             <Button size="lg" fullWidth loading={isPending} disabled={uploading} onClick={goNext}>
               {uploading ? "Uploading..." : NEXT_LABEL[step]}
             </Button>

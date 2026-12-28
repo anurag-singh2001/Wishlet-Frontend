@@ -45,6 +45,7 @@ export function Occasions(): React.JSX.Element {
             id={featured.id}
             label={featured.label}
             image={scene.feature}
+            effect={scene.effect}
             count={designCount(featured.id)}
           />
         )}

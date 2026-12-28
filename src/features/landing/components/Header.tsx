@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button, Sheet } from "@/components/ui";
 import { BrandLogo } from "@/features/site-config/components/BrandLogo";
 import { useFestivalScene } from "@/features/festivals/components/FestivalProvider";
-import { SnowCap } from "@/features/festivals/components/SnowCap";
+import { SceneCap } from "@/features/festivals/components/SceneCap";
 import { StringLights } from "@/features/festivals/components/StringLights";
 import { HeaderAuth, MenuAuth } from "@/features/auth/HeaderAuth";
 
@@ -23,7 +23,8 @@ const LINK_DARK = "text-white/90 hover:text-white focus-visible:outline-white";
 export function Header(): React.JSX.Element {
   const [open, setOpen] = useState(false);
   // With an illustrated festival the header sits on the hero's night sky.
-  const onDark = useFestivalScene() !== null;
+  const scene = useFestivalScene();
+  const onDark = scene !== null;
 
   return (
     <header
@@ -53,8 +54,16 @@ export function Header(): React.JSX.Element {
           ))}
           <HeaderAuth onDark={onDark} />
           <span className="relative">
-            <SnowCap variant={1} height={14} />
-            <Button href="/build" size="sm">
+            <SceneCap variant={1} height={14} />
+            <Button
+              href="/build"
+              size="sm"
+              className={
+                scene?.effect === "fireworks"
+                  ? "bg-[#FFF1CC] text-brand-deep hover:bg-white active:bg-white"
+                  : undefined
+              }
+            >
               Create a wish
             </Button>
           </span>
@@ -82,7 +91,7 @@ export function Header(): React.JSX.Element {
           </svg>
         </button>
       </div>
-      {onDark && <StringLights className="h-[46px] md:h-16" />}
+      {scene && <StringLights effect={scene.effect} className="h-[46px] md:h-16" />}
       <Sheet open={open} onClose={() => setOpen(false)} title="Menu">
         <nav aria-label="Menu" className="flex flex-col gap-1">
           {LINKS.map((l) => (

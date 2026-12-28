@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { useFestivalScene } from "@/features/festivals/components/FestivalProvider";
-import { SnowCap } from "@/features/festivals/components/SnowCap";
+import { SceneCap } from "@/features/festivals/components/SceneCap";
 import { designsLabel, type LandingOccasion } from "../lib/occasion-icons";
+
+const THEMED = {
+  snow: "border-[#D3E2E4] bg-[#EFF5F5] pt-8 md:pt-9",
+  fireworks: "border-[#EBDDB4] bg-[#FFFDF6] pt-6 md:pt-8",
+} as const;
 
 export function OccasionCard({
   occasion: o,
@@ -12,15 +17,15 @@ export function OccasionCard({
   count: number;
   index: number;
 }): React.JSX.Element {
-  const snowy = useFestivalScene()?.snow === true;
+  const effect = useFestivalScene()?.effect;
   return (
     <Link
       href={`/build?occasion=${o.id}`}
       className={`relative flex h-full flex-col gap-2.5 rounded-[20px] border p-4 transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:gap-3.5 md:rounded-card md:p-6 ${
-        snowy ? "border-[#D3E2E4] bg-[#EFF5F5] pt-8 md:pt-9" : "border-hairline bg-surface"
+        effect ? THEMED[effect] : "border-hairline bg-surface"
       }`}
     >
-      <SnowCap variant={index} height={26} />
+      <SceneCap variant={index} height={26} />
       <span
         className="flex h-10 w-10 items-center justify-center rounded-[12px] md:h-12 md:w-12 md:rounded-control"
         style={{ background: o.bg }}

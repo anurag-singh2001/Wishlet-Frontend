@@ -1,3 +1,6 @@
+import type { FestivalScene } from "@/features/festivals/types";
+import { CountdownDial } from "./CountdownDial";
+
 export interface Step {
   title: string;
   body: string;
@@ -51,16 +54,23 @@ function Bauble({ number }: { number: number }): React.JSX.Element {
   );
 }
 
-/** The how-it-works steps as numbered baubles hanging from one gold wire. */
-export function FestiveSteps({ steps }: { steps: Step[] }): React.JSX.Element {
+/** The how-it-works steps: baubles on a gold wire, or dials counting up to midnight. */
+export function FestiveSteps({
+  steps,
+  effect,
+}: {
+  steps: Step[];
+  effect: FestivalScene["effect"];
+}): React.JSX.Element {
+  const snow = effect === "snow";
   return (
     <div>
-      <div aria-hidden="true" className="hidden h-1 rounded-full bg-sunshine md:block" />
+      {snow && <div aria-hidden="true" className="hidden h-1 rounded-full bg-sunshine md:block" />}
       <ol className="grid gap-6 md:grid-cols-3 md:gap-8">
         {steps.map((s, i) => (
           <li key={s.title} className="flex gap-4 md:flex-col md:gap-5">
-            <Bauble number={i + 1} />
-            <div className="flex flex-col gap-1.5 pt-11 md:pt-0">
+            {snow ? <Bauble number={i + 1} /> : <CountdownDial step={i + 1} of={steps.length} />}
+            <div className={`flex flex-col gap-1.5 md:pt-0 ${snow ? "pt-11" : "pt-3"}`}>
               <strong className="text-lg md:text-xl">{s.title}</strong>
               <span className="text-[15px] leading-normal text-muted md:text-base md:leading-[1.55]">
                 {s.body}

@@ -1,13 +1,14 @@
 import React from "react";
+import { STORY_CITY } from "./newyear-midnight-art";
 
 const RAYS = Array.from({ length: 16 }, (_, i) => (i * Math.PI * 2) / 16);
 
 // Bursts on the 1080x1920 card (px), kept to the edges so the centred text stays clean.
 const BURSTS = [
-  { x: 170, y: 230, r: 120, color: "#E8B931" },
-  { x: 900, y: 360, r: 150, color: "#FF4F8B" },
-  { x: 920, y: 1650, r: 90, color: "#7DD3FC" },
-  { x: 160, y: 1620, r: 100, color: "#E8B931" },
+  { x: 170, y: 230, r: 120, color: "#F2C75C" },
+  { x: 900, y: 360, r: 150, color: "#FF5C8A" },
+  { x: 1010, y: 640, r: 80, color: "#5CC8F2" },
+  { x: 60, y: 860, r: 70, color: "#9C7BFF" },
 ];
 
 // Fixed bubbles (side bands only).
@@ -17,7 +18,7 @@ const BUBBLES = Array.from({ length: 24 }, (_, i) => ({
   size: 10 + (i % 4) * 6,
 }));
 
-/** Firework bursts and golden bubbles as an absolute background layer (Satori-safe SVG). */
+/** City at 11:59, firework bursts and golden bubbles as an absolute background layer (Satori-safe SVG). */
 export function StorySky(): React.ReactElement {
   return (
     <div
@@ -30,6 +31,14 @@ export function StorySky(): React.ReactElement {
         display: "flex",
       }}
     >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={STORY_CITY}
+        width={1080}
+        height={660}
+        alt=""
+        style={{ position: "absolute", left: 0, bottom: -165 }}
+      />
       {BURSTS.map((b) => (
         <svg
           key={b.x}

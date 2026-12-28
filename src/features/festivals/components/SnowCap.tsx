@@ -1,7 +1,3 @@
-"use client";
-
-import { useFestivalScene } from "./FestivalProvider";
-
 // Three hand-picked drifts on a 300x40 box, stretched to the width they sit on.
 const SHAPES = [
   "M0 12Q0 3 12 3Q80 -1 150 2T288 3Q300 3 300 12V16Q294.7 23.5 273.4 23.5T246.8 15Q240.1 27.4 213.2 27.4T179.6 15Q176.9 23.4 166.1 23.4T152.6 15Q148.7 19.6 133.1 19.6T113.6 15Q109.7 19 94 19T74.5 15Q70.4 35.6 53.8 35.6T33 15Q29.7 17.2 16.5 17.2T0 15Z",
@@ -18,10 +14,8 @@ interface SnowCapProps {
 
 /**
  * Snow settled on the top edge of its nearest positioned parent.
- * Renders nothing unless the active festival is snowy.
  */
-export function SnowCap({ variant = 0, height = 18 }: SnowCapProps): React.JSX.Element | null {
-  if (!useFestivalScene()?.snow) return null;
+export function SnowCap({ variant = 0, height = 18 }: SnowCapProps): React.JSX.Element {
   const d = SHAPES[variant % SHAPES.length];
   return (
     <svg

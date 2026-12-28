@@ -1,28 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { FestivalScene } from "@/features/festivals/types";
 import { designsLabel } from "../lib/occasion-icons";
 
 const TAG = "polygon(56px 0, calc(100% - 56px) 0, 100% 56px, 100% 100%, 0 100%, 0 56px)";
 
-interface FeaturedOccasionProps {
-  id: string;
-  label: string;
-  image: string;
-  count: number;
-}
-
-/** The live festival as a large gift tag on a loop of twine. */
-export function FeaturedOccasion({
-  id,
-  label,
-  image,
-  count,
-}: FeaturedOccasionProps): React.JSX.Element {
+/** Christmas: a gift tag on a loop of twine. */
+function GiftTag(): React.JSX.Element {
   return (
-    <Link
-      href={`/build?occasion=${id}`}
-      className="group relative flex min-h-[360px] flex-col p-6 text-white focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand"
-    >
+    <>
       <span
         aria-hidden="true"
         className="absolute inset-0 bg-brand transition-colors group-hover:bg-brand-hover"
@@ -42,6 +28,53 @@ export function FeaturedOccasion({
           strokeWidth="3"
         />
       </svg>
+    </>
+  );
+}
+
+// Stepped art-deco corners, `i` px inside the card edge.
+const deco = (i: number): string => {
+  const [a, b, c] = [i, i + 14, i + 28].map((n) => `${n}px`);
+  const [x, y, z] = [a, b, c].map((n) => `calc(100% - ${n})`);
+  return `polygon(${c} ${a}, ${z} ${a}, ${z} ${b}, ${y} ${b}, ${y} ${c}, ${x} ${c}, ${x} ${z}, ${y} ${z}, ${y} ${y}, ${z} ${y}, ${z} ${x}, ${c} ${x}, ${c} ${y}, ${b} ${y}, ${b} ${z}, ${a} ${z}, ${a} ${c}, ${b} ${c}, ${b} ${b}, ${c} ${b})`;
+};
+
+/** New Year: a gilt-edged invitation to the midnight party. */
+function Invitation(): React.JSX.Element {
+  return (
+    <span aria-hidden="true" className="absolute inset-0">
+      <span className="absolute inset-0 bg-brand" style={{ clipPath: deco(0) }} />
+      <span className="absolute inset-0 bg-sunshine" style={{ clipPath: deco(7) }} />
+      <span
+        className="absolute inset-0 bg-brand transition-colors group-hover:bg-brand-hover"
+        style={{ clipPath: deco(9) }}
+      />
+    </span>
+  );
+}
+
+interface FeaturedOccasionProps {
+  id: string;
+  label: string;
+  image: string;
+  count: number;
+  effect: FestivalScene["effect"];
+}
+
+/** The live festival as a large card: a gift tag or a midnight invitation. */
+export function FeaturedOccasion({
+  id,
+  label,
+  image,
+  count,
+  effect,
+}: FeaturedOccasionProps): React.JSX.Element {
+  return (
+    <Link
+      href={`/build?occasion=${id}`}
+      className={`group relative flex min-h-[360px] flex-col ${effect === "snow" ? "p-6" : "px-10 pb-10 pt-6"} text-white focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand`}
+    >
+      {effect === "snow" ? <GiftTag /> : <Invitation />}
       <Image
         unoptimized
         src={image}

@@ -1,12 +1,16 @@
 import { Button } from "@/components/ui";
 import { Drift, SceneBackdrop } from "@/features/festivals/components/SceneBackdrop";
-import { SnowCap } from "@/features/festivals/components/SnowCap";
+import { MidnightBackdrop, Promenade } from "@/features/festivals/components/MidnightBackdrop";
+import { SceneCap } from "@/features/festivals/components/SceneCap";
 import type { FestivalPack, FestivalScene } from "@/features/festivals/types";
 import { PlantedPhone } from "./PlantedPhone";
 
 // Keeps the copy readable where the landscape rises behind it on wide screens.
-const SCRIM =
-  "absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(7,26,28,0.72)_0,rgba(7,26,28,0.5)_34%,transparent_52%)] [mask-image:linear-gradient(#000_58%,transparent_76%)] md:block";
+const SCRIM = "absolute inset-0 hidden md:block";
+const SCRIMS = {
+  snow: `${SCRIM} bg-[linear-gradient(90deg,rgba(7,26,28,0.72)_0,rgba(7,26,28,0.5)_34%,transparent_52%)] [mask-image:linear-gradient(#000_58%,transparent_76%)]`,
+  fireworks: `${SCRIM} bg-[linear-gradient(90deg,rgba(7,11,34,0.92)_0,rgba(7,11,34,0.88)_42%,transparent_53%)] [mask-image:linear-gradient(#000_62%,transparent_80%)]`,
+} as const;
 
 /** Full-width festive landscape hero. The landing header sits on top of its sky. */
 export function SceneHero({
@@ -17,18 +21,30 @@ export function SceneHero({
   scene: FestivalScene;
 }): React.JSX.Element {
   const { hero, colors } = pack;
+  const midnight = scene.effect === "fireworks";
+  const scrim = <div className={SCRIMS[scene.effect]} />;
   return (
     <section
       className="relative overflow-hidden text-white"
       style={{ background: colors.heroFrom }}
     >
-      <SceneBackdrop
-        scene={scene}
-        moonClass="max-[359px]:hidden right-1 top-[204px] h-[52px] w-[52px] md:left-[58%] md:right-auto md:top-[170px] md:h-[72px] md:w-[72px]"
+      {midnight ? (
+        <MidnightBackdrop scene={scene} place="hero">
+          {scrim}
+        </MidnightBackdrop>
+      ) : (
+        <SceneBackdrop
+          scene={scene}
+          moonClass="max-[359px]:hidden right-1 top-[204px] h-[52px] w-[52px] md:left-[58%] md:right-auto md:top-[170px] md:h-[72px] md:w-[72px]"
+        >
+          {scrim}
+        </SceneBackdrop>
+      )}
+      <div
+        className={`relative mx-auto flex max-w-[1200px] flex-col items-center px-5 pt-[148px] md:flex-row md:items-start md:justify-between md:gap-10 md:px-8 md:pt-[204px] ${
+          midnight ? "gap-[230px]" : "gap-9"
+        }`}
       >
-        <div className={SCRIM} />
-      </SceneBackdrop>
-      <div className="relative mx-auto flex max-w-[1200px] flex-col items-center gap-9 px-5 pt-[148px] md:flex-row md:items-start md:justify-between md:gap-10 md:px-8 md:pt-[204px]">
         <div className="flex w-full flex-col md:max-w-[590px] md:pt-9">
           <h1 className="font-display text-[44px] font-extrabold leading-[1.03] tracking-[-0.03em] lg:text-[68px]">
             {hero.headline}
@@ -37,7 +53,7 @@ export function SceneHero({
             {hero.subtitle}
           </p>
           <span className="relative self-start">
-            <SnowCap />
+            <SceneCap />
             <Button
               href={`/build?occasion=${pack.id}`}
               size="lg"
@@ -49,7 +65,7 @@ export function SceneHero({
         </div>
         <PlantedPhone festivalId={pack.id} />
       </div>
-      <Drift className="h-[72px] md:h-24" />
+      {midnight ? <Promenade /> : <Drift className="h-[72px] md:h-24" />}
     </section>
   );
 }
