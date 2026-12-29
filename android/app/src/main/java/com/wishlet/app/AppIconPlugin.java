@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.Logger;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -20,6 +21,9 @@ public class AppIconPlugin extends Plugin {
         "Default", "Diwali", "Christmas", "Newyear", "Lohri",
         "Sankranti", "Republicday", "Holi", "Eid"
     };
+
+    /** Icon to switch to when the app leaves the screen; null when there is nothing to do. */
+    private volatile String queued;
 
     private ComponentName component(String name) {
         return new ComponentName(getContext().getPackageName(), "com.wishlet.app.Launcher" + name);
@@ -48,21 +52,49 @@ public class AppIconPlugin extends Plugin {
             return;
         }
         try {
-            PackageManager pm = getContext().getPackageManager();
-            pm.setComponentEnabledSetting(
-                component(name),
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP);
-            for (String n : NAMES) {
-                if (n.equals(name)) continue;
-                pm.setComponentEnabledSetting(
-                    component(n),
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    PackageManager.DONT_KILL_APP);
-            }
+            apply(name);
             call.resolve();
         } catch (Exception e) {
             call.reject("Could not switch icon", e);
+        }
+    }
+
+    private synchronized void apply(String name) {
+        PackageManager pm = getContext().getPackageManager();
+        pm.setComponentEnabledSetting(
+            component(name),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            PackageManager.DONT_KILL_APP);
+        for (String n : NAMES) {
+            if (n.equals(name)) continue;
+            pm.setComponentEnabledSetting(
+                component(n),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP);
+        }
+    }
+
+    /** Remembers the icon; handleOnStop switches it, so it doesn't rely on the page still running. */
+    @PluginMethod
+    public void queueIcon(PluginCall call) {
+        String name = call.getString("name");
+        if (name == null || !isKnown(name)) {
+            call.reject("Unknown icon name");
+            return;
+        }
+        queued = name;
+        call.resolve();
+    }
+
+    @Override
+    protected void handleOnStop() {
+        super.handleOnStop();
+        String name = queued;
+        if (name == null || getActivity().isChangingConfigurations()) return;
+        try {
+            if (!name.equals(current())) apply(name);
+        } catch (Exception e) {
+            Logger.error(getLogTag(), "Could not switch icon", e);
         }
     }
 

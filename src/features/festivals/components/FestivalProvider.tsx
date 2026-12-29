@@ -27,6 +27,11 @@ export function FestivalProvider({
   return <LiveFestivalContext.Provider value={festivalId}>{children}</LiveFestivalContext.Provider>;
 }
 
+/** Id of the live festival the page was rendered with. Ignores the ?festival preview. */
+export function useLiveFestivalId(): string | null {
+  return useContext(LiveFestivalContext);
+}
+
 export function useActiveFestival(): FestivalPack | null {
   const live = useContext(LiveFestivalContext);
   const preview = useSyncExternalStore(noopSubscribe, readPreview, serverPreview);

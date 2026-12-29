@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
-import { iconAliasFor, syncAppIcon } from "@/lib/native/app-icon";
+import { useLiveFestivalId } from "@/features/festivals/components/FestivalProvider";
+import { iconAliasFor, prepareAppIcon, syncAppIcon } from "@/lib/native/app-icon";
 import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
 
 /**
@@ -12,11 +13,16 @@ import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
  */
 export function AppIconSync(): null {
   const { activeFestival, isFallback } = useSiteConfig();
-  // Fallback config means the API hasn't answered: keep whatever icon is set.
+  const pageFestival = useLiveFestivalId();
+  // Until the API answers (it can take a minute to wake), trust the festival the page came with.
+  // Neither known: keep whatever icon is set.
+  const festival = isFallback ? pageFestival : activeFestival;
+  const icon = isFallback && !pageFestival ? null : iconAliasFor(festival);
   const desired = useRef<string | null>(null);
   useEffect(() => {
-    desired.current = isFallback ? null : iconAliasFor(activeFestival);
-  }, [activeFestival, isFallback]);
+    desired.current = icon;
+    if (icon && window.self === window.top) void prepareAppIcon(icon);
+  }, [icon]);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform() || window.self !== window.top) return;
