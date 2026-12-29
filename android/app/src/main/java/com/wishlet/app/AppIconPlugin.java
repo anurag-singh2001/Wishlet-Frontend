@@ -2,6 +2,7 @@ package com.wishlet.app;
 
 import android.content.ComponentName;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -11,6 +12,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 /**
  * Switches the home-screen icon by enabling one launcher activity-alias and disabling the rest.
  * The new alias is enabled before the old ones are disabled, so there is never zero launchers.
+ * Also themes the system launch screen to match.
  */
 @CapacitorPlugin(name = "AppIcon")
 public class AppIconPlugin extends Plugin {
@@ -62,6 +64,42 @@ public class AppIconPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Could not switch icon", e);
         }
+    }
+
+    private int splashTheme(String name) {
+        switch (name) {
+            case "Diwali": return R.style.AppTheme_NoActionBarLaunch_Diwali;
+            case "Christmas": return R.style.AppTheme_NoActionBarLaunch_Christmas;
+            case "Newyear": return R.style.AppTheme_NoActionBarLaunch_Newyear;
+            case "Lohri": return R.style.AppTheme_NoActionBarLaunch_Lohri;
+            case "Sankranti": return R.style.AppTheme_NoActionBarLaunch_Sankranti;
+            case "Republicday": return R.style.AppTheme_NoActionBarLaunch_Republicday;
+            case "Holi": return R.style.AppTheme_NoActionBarLaunch_Holi;
+            case "Eid": return R.style.AppTheme_NoActionBarLaunch_Eid;
+            default: return R.style.AppTheme_NoActionBarLaunch;
+        }
+    }
+
+    /** Android remembers this theme and uses it from the next cold start (Android 12+ only). */
+    @PluginMethod
+    public void setSplash(PluginCall call) {
+        String name = call.getString("name");
+        if (name == null || !isKnown(name)) {
+            call.reject("Unknown splash name");
+            return;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            call.reject("Needs Android 12");
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            try {
+                getActivity().getSplashScreen().setSplashScreenTheme(splashTheme(name));
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Could not set splash", e);
+            }
+        });
     }
 
     @PluginMethod

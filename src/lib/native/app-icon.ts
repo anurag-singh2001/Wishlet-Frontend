@@ -4,6 +4,7 @@ import { getFestivalPack } from "@/features/festivals/registry";
 interface AppIconPlugin {
   setIcon(options: { name: string }): Promise<void>;
   getIcon(): Promise<{ name: string }>;
+  setSplash(options: { name: string }): Promise<void>;
 }
 
 const AppIcon = registerPlugin<AppIconPlugin>("AppIcon");
@@ -34,8 +35,9 @@ export function iconAliasFor(festivalId: string | null | undefined): string {
 }
 
 /**
- * Android app only: switch the home-screen icon if it differs from `name`.
- * Safe on old APKs without the plugin (the call throws and is swallowed). No-op on the web.
+ * Android app only: switch the home-screen icon if it differs from `name`, and theme the launch
+ * screen of the next start to match. Safe on old APKs without the plugin or method (the call
+ * throws and is swallowed). No-op on the web.
  */
 export async function syncAppIcon(name: string): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
@@ -44,5 +46,10 @@ export async function syncAppIcon(name: string): Promise<void> {
     if (current !== name) await AppIcon.setIcon({ name });
   } catch {
     // plugin missing (old APK) or switch failed
+  }
+  try {
+    await AppIcon.setSplash({ name });
+  } catch {
+    // old APK or Android 11 and older: the launch screen stays purple
   }
 }

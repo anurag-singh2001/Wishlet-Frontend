@@ -8,4 +8,7 @@
     <color name="ic_launcher_republicday_bg">#1A237E</color>
     <color name="ic_launcher_holi_bg">#311B92</color>
     <color name="ic_launcher_eid_bg">#004D40</color>
+    <color name="splash_diwali">#2B1148</color>
+    <color name="splash_christmas">#071A1C</color>
+    <color name="splash_newyear">#070B22</color>
 </resources>

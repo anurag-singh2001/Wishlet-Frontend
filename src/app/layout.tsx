@@ -115,9 +115,9 @@ export default async function RootLayout({
             </ToastProvider>
           </QueryProvider>
           <FestivalStatusBar />
+          <AppIntro />
         </FestivalProvider>
         <NativeBackButton />
-        <AppIntro />
         <NativeHomeRedirect />
       </body>
     </html>

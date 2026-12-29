@@ -21,6 +21,7 @@
 - To give another occasion this look: draw its art with the helpers in `scripts/festive-art/` into `public/festive/<id>/`, then add `scene` to its pack.
 - In art used by a story card, use `fill-opacity`, never `opacity`: each `opacity` becomes its own layer and the edge render takes 20s instead of 2s.
 - `SceneCap` puts snow on every card and button, but confetti only on main buttons: pass `snowOnly` on secondary elements.
+- The Android app opens with `FestivalIntro` (web code, live at once). Its launcher icon and launch screen come from `AppIconPlugin`: a new festival needs an alias, icon and `AppTheme.NoActionBarLaunch.<Name>` style there, so a new APK.
 - Test a look with `?festival=<id>`.
 
 ## Next.js 16 note
