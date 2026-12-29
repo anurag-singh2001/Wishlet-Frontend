@@ -5,6 +5,7 @@ import { Copy, MessageCircle, Share } from "lucide-react";
 import { Button, useToast } from "@/components/ui";
 import { isNative } from "@/lib/native/share-native";
 import { trackWishShared } from "@/lib/analytics";
+import { publicUrl } from "@/lib/public-url";
 import { InstagramShareButton } from "@/features/viewer/components/InstagramShareButton";
 import { DownloadQrButton } from "./DownloadQrButton";
 
@@ -37,7 +38,7 @@ export function ShareActions({
   const shareText = senderName
     ? `${senderName} made something special for you ❤️`
     : "Someone made something special for you ❤️";
-  const absoluteUrl = url.startsWith("http") ? url : `${window.location.origin}${url}`;
+  const absoluteUrl = publicUrl(url);
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${absoluteUrl}`)}`;
   const who = recipientName.trim() || "them";
 

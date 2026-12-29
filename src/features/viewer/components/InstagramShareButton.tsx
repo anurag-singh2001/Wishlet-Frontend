@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { trackWishShared } from "@/lib/analytics";
+import { publicUrl } from "@/lib/public-url";
 import {
   canRenderStoryVideo,
   getShareTarget,
@@ -90,7 +91,7 @@ export function InstagramShareButton({
   const handleClick = async (): Promise<void> => {
     setError("");
     if (getShareTarget() === "desktop") {
-      setPanelUrl(`${window.location.origin}/w/${slug}`);
+      setPanelUrl(publicUrl(`/w/${slug}`));
       return;
     }
     if (videoOk && !videoReady) {

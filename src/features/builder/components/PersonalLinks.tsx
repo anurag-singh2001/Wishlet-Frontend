@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Copy, MessageCircle } from "lucide-react";
 import { Input, useToast } from "@/components/ui";
 import { trackWishShared } from "@/lib/analytics";
+import { publicUrl } from "@/lib/public-url";
 import { personalLink, personalName } from "@/features/viewer/lib/personal-name";
 
 interface PersonalLinksProps {
@@ -19,7 +20,7 @@ export function PersonalLinks({ url, senderName }: PersonalLinksProps): React.Re
   const toast = useToast();
   const [name, setName] = useState("");
   const clean = personalName(name);
-  const absolute = url.startsWith("http") ? url : `${window.location.origin}${url}`;
+  const absolute = publicUrl(url);
   const link = clean ? personalLink(absolute, clean) : "";
   const text = `${senderName || "Someone"} made something special for you, ${clean ?? ""} ❤️`;
 

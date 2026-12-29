@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, Trash2 } from "lucide-react";
 import { Button, Card, useToast } from "@/components/ui";
 import { getWishStats } from "@/lib/api";
+import { publicUrl } from "@/lib/public-url";
 import { removeWishToken } from "@/lib/wish-tokens";
 import type { ListedWish } from "../types";
 import { occasionLabel, OCCASIONS } from "@/features/builder/lib/occasions";
@@ -71,7 +72,7 @@ export function WishCard({
   const opens = data?.viewCount;
 
   const handleShare = async (): Promise<void> => {
-    const url = `${window.location.origin}/w/${slug}`;
+    const url = publicUrl(`/w/${slug}`);
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ url });
