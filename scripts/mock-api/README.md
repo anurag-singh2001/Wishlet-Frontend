@@ -1,0 +1,44 @@
+# Mock API
+
+An in-memory stand-in for the backend. It never contacts the real one and reads no `.env` file.
+Data is lost when it stops.
+
+| Command            | Starts                                                                    |
+| ------------------ | ------------------------------------------------------------------------- |
+| `npm run mock:api` | the mock on `localhost:4001` (`MOCK_API_PORT` overrides)                  |
+| `npm run dev:mock` | the mock plus `next dev` on :3000 (`PORT` overrides), pointed at the mock |
+
+Use `dev:mock` to work on the site: a plain `npm run dev` still talks to the real local backend on
+port 3001, which writes to production.
+
+Stop a running `npm run dev` first: Next allows one dev server per folder.
+
+## Sign in
+
+Open the site, run this in the browser console, then reload. The mock user is an admin.
+
+```js
+localStorage.setItem(
+  "wishlet:auth",
+  JSON.stringify({
+    token: "mock-token",
+    user: { id: "mock-user", name: "Mock User", email: "mock@example.com", avatarUrl: null },
+  }),
+);
+```
+
+## Switches
+
+Both start off.
+
+- At start: `MOCK_CUSTOM=1`, `MOCK_FESTIVAL=diwali|christmas|newyear|none`
+  (bash: `MOCK_CUSTOM=1 npm run dev:mock`; PowerShell: `$env:MOCK_CUSTOM="1"; npm run dev:mock`).
+- While running: <http://localhost:4001/__mock?custom=1&festival=newyear> (returns the current state).
+
+The Next server caches `/config` for 60 s, so server-rendered parts (branding, festival look)
+can lag behind a switch by a minute, plus one reload. Browser requests see it at once.
+
+## Keeping it in step
+
+`catalog.ts` is a copy of `backend/src/config/catalog.ts` (plus `custom`). Update both together.
+The mock does not rate limit or validate as strictly as the backend (for example `content.theme`).
