@@ -106,6 +106,9 @@ Fonts from `kit/fonts.ts`: classic = Playfair Display, handwritten = Caveat, mod
 - `src/app/w/[slug]/story/route.tsx`: pass the theme to the story card, choose fonts by theme, and add the title to `storyFontText` so its characters are loaded.
 - `story-video`: `kindForOccasion` picks the effect from the occasion, sent in the `x-wishlet-occasion` header. Send the chosen effect as well. There is no hearts effect in the video yet.
 - `opengraph-image.tsx`: uses the occasion only, so a custom wish would say "A Special Wish" in grey.
+- `src/app/w/[slug]/page.tsx`: the link's title and description also come from a fixed occasion list, so use the theme there as well.
+- `SuccessScreen.tsx`: shows the finished card in a `TemplateFrame`, so it must pass the theme.
+- `AppRecentWishes.tsx`: makes its label from the occasion id, so a custom wish would say "custom".
 - `createWish` in `src/lib/api.ts`: lists each field it sends, so `theme` must be added.
 - My wishes (`WishCard`, `WishThumb`, `OccasionChips`), `saveWishToken` and the admin list use the occasion id. `occasionLabel("custom")` is empty. Show the occasion name, and draw the thumbnail with the theme.
 - `landing/lib/occasion-icons.tsx`: the home page hides any occasion without an icon here. Add one for `custom`. Its card should say "Your own look", not "1 design". Put it last in the home page grid. Beside a live festival, the five normal occasions plus this one fill the grid evenly (3 by 2 on a computer, 2 by 3 on a phone).
