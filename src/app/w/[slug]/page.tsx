@@ -7,6 +7,7 @@ interface PageProps {
 }
 
 import { getWish } from "@/lib/api";
+import { customLinkTitle } from "@/features/viewer/lib/custom-title";
 import { personalName } from "@/features/viewer/lib/personal-name";
 
 export async function generateMetadata({ params, searchParams }: PageProps) {
@@ -34,7 +35,10 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
       };
 
       const prefix = occasionMap[occasion] || "A special wish for";
-      title = `${prefix} ${recipientName}`;
+      title =
+        occasion === "custom"
+          ? customLinkTitle(data.content?.theme, recipientName)
+          : `${prefix} ${recipientName}`;
     }
   } catch (error) {
     // Missing or expired wishes keep the generic title.
