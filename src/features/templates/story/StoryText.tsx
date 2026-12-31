@@ -10,6 +10,8 @@ interface StoryTextStyle {
   size: number;
   lineHeight: number;
   color: string;
+  /** Width of the text area: a longer Hindi word cannot break, so it is drawn smaller. */
+  maxWidth: number;
 }
 
 /** Room around a word, in font sizes, for marks that reach past the line. */
@@ -18,7 +20,7 @@ const PAD = 0.5;
 function HindiRun({
   text,
   shaper,
-  style: { family, weight, size, lineHeight, color },
+  style: { family, weight, size, lineHeight, color, maxWidth },
 }: {
   text: string;
   shaper: HindiShaper;
@@ -26,10 +28,11 @@ function HindiRun({
 }): React.ReactElement {
   const run = shaper.shape(text, size, weight);
   const pad = Math.round(size * PAD);
-  const width = Math.ceil(run.width) + pad * 2;
+  const fit = Math.min(1, maxWidth / run.width);
+  const width = Math.ceil(run.width * fit) + pad * 2;
   const height = Math.round(size * lineHeight) + pad * 2;
   const y = pad + shaper.baseline(family, size, lineHeight);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><g fill="${color}" transform="translate(${pad} ${y})">${run.svg}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><g fill="${color}" transform="translate(${pad} ${y}) scale(${fit})">${run.svg}</g></svg>`;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img

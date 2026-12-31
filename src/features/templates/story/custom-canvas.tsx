@@ -82,6 +82,7 @@ export function CustomCanvasStory({
           size: titleFont,
           lineHeight: 1.2,
           color: accent,
+          maxWidth: 820,
         })}
       </div>
       <div
@@ -100,6 +101,7 @@ export function CustomCanvasStory({
           size: nameFont,
           lineHeight: 1.25,
           color: text,
+          maxWidth: 820,
         })}
       </div>
       {photo && (
@@ -139,6 +141,7 @@ export function CustomCanvasStory({
             size: letterFont,
             lineHeight: 1.45,
             color: text,
+            maxWidth: 820,
           })}
         </div>
       )}
@@ -162,6 +165,7 @@ export function CustomCanvasStory({
               size: 54,
               lineHeight: 1.3,
               color: accent,
+              maxWidth: 820,
             })}
           </div>
         </div>

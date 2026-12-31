@@ -36,6 +36,9 @@ test("long titles and names get smaller, long messages are cut", () => {
 test("Hindi pieces are drawn apart from the rest of the text", () => {
   assert.deepEqual(splitRuns("मित्र!❤️"), ["मित्र", "!❤️"]);
   assert.deepEqual(splitRuns("Priya"), ["Priya"]);
+  const family = "\u{1F468}\u200D\u{1F469}";
+  assert.deepEqual(splitRuns(`मित्र${family}`), ["मित्र", family]);
+  assert.deepEqual(splitRuns("क्\u200Dष"), ["क्\u200Dष"]);
   assert.ok(hasDevanagari("Holi होली"));
   assert.ok(!hasDevanagari("Fête ❤️"));
 });

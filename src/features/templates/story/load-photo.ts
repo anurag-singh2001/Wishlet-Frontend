@@ -1,4 +1,6 @@
 const TIMEOUT_MS = 8000;
+/** Uploads are shrunk to well under this in the browser. */
+const MAX_BYTES = 10 * 1024 * 1024;
 
 /** The type by the first bytes, never by name: only the three photo types uploads allow. */
 export function photoType(bytes: Uint8Array): string | null {
@@ -10,18 +12,20 @@ export function photoType(bytes: Uint8Array): string | null {
   return null;
 }
 
-/** Uploads live on Cloudinary. Local ones are for the mock API. */
+/** Uploads live on Cloudinary, or in the wish itself (`data:`). Local ones are for the mock API. */
 export function isPhotoUrl(value: string, dev = process.env.NODE_ENV !== "production"): boolean {
   if (!URL.canParse(value)) return false;
   const { protocol, hostname } = new URL(value);
+  if (protocol === "data:") return true;
   if (protocol === "https:" && hostname === "res.cloudinary.com") return true;
-  return dev && (protocol === "data:" || hostname === "localhost");
+  return dev && hostname === "localhost";
 }
 
 async function fetchPhoto(url: string): Promise<{ type: string; bytes: Uint8Array } | null> {
   const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!res.ok) return null;
+  if (!res.ok || Number(res.headers.get("content-length")) > MAX_BYTES) return null;
   const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length > MAX_BYTES) return null;
   const type = photoType(bytes);
   return type ? { type, bytes } : null;
 }

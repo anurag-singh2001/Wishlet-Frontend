@@ -74,6 +74,7 @@ export function CustomOgCard({
           size: titleFont,
           lineHeight: 1.2,
           color: accent,
+          maxWidth: 940,
         })}
       </div>
       <div style={{ ...line, ...face, fontSize: 48, lineHeight: 1.3, marginTop: 12 }}>
@@ -83,6 +84,7 @@ export function CustomOgCard({
           size: 48,
           lineHeight: 1.3,
           color: text,
+          maxWidth: 940,
         })}
       </div>
       <div

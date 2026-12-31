@@ -20,7 +20,6 @@ test("only uploaded photos are fetched", () => {
     "https://user@example.com/res.cloudinary.com",
     "http://localhost:3000/a.jpg",
     "http://169.254.169.254/",
-    "data:image/svg+xml,<svg/>",
     "nonsense",
   ]) {
     assert.ok(!isPhotoUrl(url, false), url);
@@ -29,5 +28,13 @@ test("only uploaded photos are fetched", () => {
 
 test("a file that is not a photo is left out", async () => {
   assert.equal(await loadStoryPhoto("data:image/png;base64,PHN2Zy8+"), undefined);
+  const jpeg = "data:image/jpeg;base64,/9j/4A==";
+  assert.equal(await loadStoryPhoto(jpeg), jpeg);
+  const huge = Buffer.alloc(10 * 1024 * 1024 + 1, 0xff);
+  huge[1] = 0xd8;
+  assert.equal(
+    await loadStoryPhoto(`data:image/jpeg;base64,${huge.toString("base64")}`),
+    undefined,
+  );
   assert.equal(await loadStoryPhoto(undefined), undefined);
 });
