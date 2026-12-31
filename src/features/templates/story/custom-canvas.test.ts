@@ -28,6 +28,9 @@ test("long titles and names get smaller, long messages are cut", () => {
   assert.equal([...cardMessage("x".repeat(500), true)].length, 200);
   assert.equal([...cardMessage("x".repeat(500), false)].length, 360);
   assert.ok(!cardMessage("a\n".repeat(20), false).includes("\n"));
+  assert.ok(cardMessage("one\ntwo\nthree", true).includes("\n"));
+  // Few line breaks, but the last line wraps: too tall next to a photo.
+  assert.ok(!cardMessage(`${"a\n".repeat(5)}${"word ".repeat(30)}`, true).includes("\n"));
 });
 
 test("the short-i sign is put before its consonant for Satori", () => {

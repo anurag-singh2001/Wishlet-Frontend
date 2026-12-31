@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Badge, Skeleton } from "@/components/ui";
+import { occasionLabel } from "@/features/builder/lib/occasions";
 import { getWishStats } from "@/lib/api";
 import { removeWishToken, listOwnedWishes, type OwnedWish } from "@/lib/wish-tokens";
 import { timeLeft } from "@/lib/expiry";
@@ -51,7 +52,10 @@ function Row({ wish }: { wish: OwnedWish }): React.JSX.Element {
     if (gone) removeWishToken(wish.slug);
   }, [gone, wish.slug]);
   if (gone) return <></>;
-  const meta = [wish.theme?.occasionName || label(wish.occasion), formatDate(wish.createdAt)]
+  const meta = [
+    wish.theme?.occasionName || occasionLabel(wish.occasion) || label(wish.occasion),
+    formatDate(wish.createdAt),
+  ]
     .filter(Boolean)
     .join(" · ");
   return (

@@ -27,6 +27,13 @@ test("a quick choice keeps a heading the user typed, and their look", () => {
   assert.equal(currentMood(theme), "party");
 });
 
+test("a quick choice keeps colours the user changed", () => {
+  const mine = { ...newCustomTheme(), palette: "forest" as const };
+  const theme = applyQuickChoice(mine, QUICK_CHOICES[1]);
+  assert.equal(theme.palette, "forest");
+  assert.equal(theme.title, "Happily ever after");
+});
+
 test("analytics never get typed text", () => {
   assert.equal(quickChoiceId(" farewell "), "farewell");
   assert.equal(quickChoiceId("Rahul's secret party"), "other");

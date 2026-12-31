@@ -38,7 +38,7 @@ export function applyQuickChoice(theme: CustomTheme, choice: QuickChoice): Custo
   const untouched = STARTER_TITLES.includes(theme.title);
   return {
     ...theme,
-    ...(untouched ? MOODS[choice.mood] : {}),
+    ...(untouched && currentMood(theme) ? MOODS[choice.mood] : {}),
     title: untouched ? choice.title : theme.title,
     occasionName: choice.label,
   };

@@ -15,12 +15,20 @@ export function nameSize(name: string, font: FontId): number {
   return Math.round(base * SCALE[font]);
 }
 
-const MAX_LINES = 6;
+/** About how many characters fit on one line of the message. */
+const LINE_CHARS = 36;
 
-/** Cuts long messages (less with a photo) and drops line breaks when there are too many. */
+/** Lines the message takes up, counting both its own line breaks and wrapping. */
+function lineCount(text: string): number {
+  return text
+    .split("\n")
+    .reduce((sum, line) => sum + Math.max(1, Math.ceil([...line].length / LINE_CHARS)), 0);
+}
+
+/** Cuts long messages (less with a photo) and drops line breaks when they need too much room. */
 export function cardMessage(message: string, hasPhoto: boolean): string {
   const max = hasPhoto ? 200 : 360;
   const chars = [...message.trim()];
   const text = chars.length > max ? `${chars.slice(0, max - 1).join("")}…` : chars.join("");
-  return text.split("\n").length > MAX_LINES ? text.replace(/\s*\n\s*/g, " ") : text;
+  return lineCount(text) > (hasPhoto ? 6 : 11) ? text.replace(/\s*\n\s*/g, " ") : text;
 }
