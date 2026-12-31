@@ -117,3 +117,19 @@ export function toSafeTheme(value: unknown): CustomTheme {
     sticker: oneOf(STICKER_IDS, raw.sticker, DEFAULT_THEME.sticker),
   };
 }
+
+/** Palettes with a dark background, for parts that come in a light and a dark version. */
+export function isDarkPalette(id: PaletteId): boolean {
+  return id === "midnight" || id === "gold";
+}
+
+/** Everyday words that read better in lower case mid-sentence; names like Holi keep their capital. */
+const COMMON_NAMES = ["farewell", "wedding", "baby shower", "housewarming", "just because"];
+
+/** "A farewell wish for you", from the typed occasion name. */
+export function wishLine(occasionName: string): string {
+  const lower = occasionName.toLowerCase();
+  if (lower === DEFAULT_THEME.occasionName.toLowerCase()) return "A special wish for you";
+  const name = COMMON_NAMES.includes(lower) ? lower : occasionName;
+  return `${/^[aeiou]/i.test(name) ? "An" : "A"} ${name} wish for you`;
+}

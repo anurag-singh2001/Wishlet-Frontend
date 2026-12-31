@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import type { CustomTheme } from "../custom/theme";
 
 const VIEW_W = 390;
 const VIEW_H = 844;
@@ -13,6 +14,8 @@ interface TemplateFrameProps {
   message: string;
   occasion: string;
   photo?: string;
+  /** Look of a "Make your own" wish. */
+  theme?: CustomTheme;
   /** Rendered pixel width; height follows the 390x844 phone ratio. Ignored with `cover`. */
   width?: number;
   /** Fill the parent box instead: scale to cover it, centred, cropping the overflow. */
@@ -31,6 +34,7 @@ function buildSrc(p: TemplateFrameProps): string {
   });
   // Inline data: photos (local upload fallback) are too long for a URL; preview without them.
   if (p.photo && !p.photo.startsWith("data:")) q.set("photo", p.photo);
+  if (p.theme) q.set("theme", JSON.stringify(p.theme));
   return `/preview?${q.toString()}`;
 }
 

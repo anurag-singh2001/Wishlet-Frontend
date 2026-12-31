@@ -94,4 +94,12 @@ export const templateRegistry: Record<string, TemplateConfig> = {
     description: "A golden year that pops in under fireworks and rising champagne bubbles.",
     component: lazy(() => import("../templates/newyear-midnight")),
   },
+  // Not in the builder's OCCASIONS list: it shows only when the site config includes it.
+  "custom-canvas": {
+    id: "custom-canvas",
+    name: "Make your own",
+    occasion: "custom",
+    description: "Your own heading, colours and effects for any occasion.",
+    component: lazy(() => import("../templates/custom-canvas")),
+  },
 };
