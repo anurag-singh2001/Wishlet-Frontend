@@ -3,8 +3,9 @@ import { PALETTES, type CustomTheme } from "@/features/templates/custom/theme";
 import { edgeArt } from "@/features/templates/story/custom-canvas-art";
 import { stickerImage } from "@/features/templates/story/custom-canvas-sticker";
 import { titleSize } from "@/features/templates/story/custom-canvas-text";
-import { forSatori } from "@/features/templates/story/devanagari";
 import { customFamilies } from "@/features/templates/story/fonts";
+import type { HindiShaper } from "@/features/templates/story/hindi-shaper";
+import { storyText } from "@/features/templates/story/StoryText";
 
 const line: React.CSSProperties = {
   display: "flex",
@@ -18,14 +19,18 @@ const line: React.CSSProperties = {
 export function CustomOgCard({
   theme,
   recipientName,
+  hindi,
 }: {
   theme: CustomTheme;
   recipientName: string;
+  hindi?: HindiShaper;
 }): React.ReactElement {
   const { background, accent, text } = PALETTES[theme.palette];
   const { display, body, weight } = customFamilies(theme.font);
   const sticker = stickerImage(theme.sticker, theme.palette, 120);
   const face = { fontFamily: display, fontWeight: weight };
+  const family = display.split(",")[0];
+  const titleFont = Math.round(titleSize(theme.title, theme.font) * 0.8);
 
   return (
     <div
@@ -58,15 +63,27 @@ export function CustomOgCard({
           ...line,
           ...face,
           color: accent,
-          fontSize: Math.round(titleSize(theme.title, theme.font) * 0.8),
+          fontSize: titleFont,
           lineHeight: 1.2,
           marginTop: 20,
         }}
       >
-        {forSatori(theme.title)}
+        {storyText(theme.title, hindi, {
+          family,
+          weight,
+          size: titleFont,
+          lineHeight: 1.2,
+          color: accent,
+        })}
       </div>
       <div style={{ ...line, ...face, fontSize: 48, lineHeight: 1.3, marginTop: 12 }}>
-        {forSatori(`For ${recipientName}`)}
+        {storyText(`For ${recipientName}`, hindi, {
+          family,
+          weight,
+          size: 48,
+          lineHeight: 1.3,
+          color: text,
+        })}
       </div>
       <div
         style={{ position: "absolute", bottom: 32, display: "flex", fontSize: 28, fontWeight: 700 }}

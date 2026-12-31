@@ -27,6 +27,7 @@
     "@types/qrcode": "^1.5.6",
     "clsx": "^2.1.1",
     "framer-motion": "^13.0.0",
+    "harfbuzzjs": "^1.6.4",
     "lucide-react": "^1.30.0",
     "mp4-muxer": "5.2.2",
     "next": "16.3.0",

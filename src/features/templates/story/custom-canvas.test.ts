@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cardMessage, nameSize, titleSize } from "./custom-canvas-text";
-import { forSatori } from "./devanagari";
+import { hasDevanagari, splitRuns } from "./devanagari";
 import { getStoryFonts, KALAM } from "./fonts";
 
 const families = (theme: unknown): string[] =>
@@ -33,9 +33,9 @@ test("long titles and names get smaller, long messages are cut", () => {
   assert.ok(!cardMessage(`${"a\n".repeat(5)}${"word ".repeat(30)}`, true).includes("\n"));
 });
 
-test("the short-i sign is put before its consonant for Satori", () => {
-  assert.equal(forSatori("\u0926\u093F"), "\u093F\u0926");
-  assert.equal(forSatori("\u091C\u093C\u093F"), "\u093F\u091C\u093C");
-  assert.equal(forSatori("\u092A\u094D\u0930\u093F"), "\u092A\u094D\u093F\u0930");
-  assert.equal(forSatori("Priya"), "Priya");
+test("Hindi pieces are drawn apart from the rest of the text", () => {
+  assert.deepEqual(splitRuns("मित्र!❤️"), ["मित्र", "!❤️"]);
+  assert.deepEqual(splitRuns("Priya"), ["Priya"]);
+  assert.ok(hasDevanagari("Holi होली"));
+  assert.ok(!hasDevanagari("Fête ❤️"));
 });
