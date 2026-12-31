@@ -9,9 +9,10 @@ interface LivePreviewProps {
   state: BuilderState;
   /** Fill the parent's height instead of using the fixed phone height. */
   fill?: boolean;
+  playId?: number;
 }
 
-export function LivePreview({ state, fill = false }: LivePreviewProps): React.ReactElement {
+export function LivePreview({ state, fill = false, playId }: LivePreviewProps): React.ReactElement {
   return (
     <div
       className={`relative overflow-hidden rounded-[2.25rem] border-[10px] border-ink bg-surface shadow-xl ${
@@ -33,6 +34,7 @@ export function LivePreview({ state, fill = false }: LivePreviewProps): React.Re
           occasion={state.occasion}
           photo={state.photos[0]}
           theme={wishTheme(state)}
+          playId={playId}
           cover
           title="Live preview of your wish"
         />

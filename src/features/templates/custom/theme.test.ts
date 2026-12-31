@@ -72,4 +72,8 @@ test("the cover line reads naturally", () => {
   assert.equal(wishLine("Eid"), "An Eid wish for you");
   assert.equal(wishLine("Rahul's first job"), "Rahul's first job: a wish for you");
   assert.equal(wishLine(DEFAULT_THEME.occasionName), "A special wish for you");
+  assert.equal(wishLine("Fête"), "A Fête wish for you");
+  for (const name of ["विदाई", "नई शुरुआत", "Holi होली"]) {
+    assert.equal(wishLine(name), `${name}: a wish for you`);
+  }
 });

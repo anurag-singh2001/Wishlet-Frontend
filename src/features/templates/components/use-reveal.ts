@@ -15,6 +15,8 @@ interface UseRevealOptions {
 interface UseRevealResult {
   isOpen: boolean;
   open: () => void;
+  /** Open without moving focus or announcing, for covers nobody tapped. */
+  reveal: () => void;
   coverProps: {
     onClick: () => void;
     "aria-expanded": boolean;
@@ -40,6 +42,8 @@ export function useReveal({ autoOpen, reduced, ring }: UseRevealOptions): UseRev
     setMessage("Card opened");
   }, []);
 
+  const reveal = useCallback((): void => setIsOpen(true), []);
+
   const headingRef = useCallback<RefCallback<HTMLHeadingElement>>((el) => {
     if (el && pendingFocus.current) {
       pendingFocus.current = false;
@@ -56,6 +60,7 @@ export function useReveal({ autoOpen, reduced, ring }: UseRevealOptions): UseRev
   return {
     isOpen,
     open,
+    reveal,
     coverProps: { onClick: open, "aria-expanded": isOpen, className: ring ?? DEFAULT_RING },
     headingRef,
     announce,

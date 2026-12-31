@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { TemplateProps } from "../types";
 import { AmbientGlow } from "../components/animations/AmbientGlow";
@@ -20,6 +20,7 @@ export default function CustomCanvasTemplate({
   photos,
   content,
   autoOpen,
+  previewCover,
 }: TemplateProps): React.JSX.Element {
   const theme = toSafeTheme(content?.theme);
   const { background, accent, text, soft } = PALETTES[theme.palette];
@@ -28,10 +29,15 @@ export default function CustomCanvasTemplate({
   const face = { fontFamily: font.family, fontWeight: font.weight };
   const photo = photos?.[0];
   const reduce = useReducedMotion();
-  const { isOpen, open, headingRef, announce, transition } = useReveal({
-    autoOpen: autoOpen || theme.opening === "direct",
+  const direct = theme.opening === "direct";
+  const { isOpen, open, reveal, headingRef, announce, transition } = useReveal({
+    autoOpen: autoOpen || direct,
     reduced: reduce,
   });
+  // The builder can switch to "Straight away" while the cover is still up.
+  useEffect(() => {
+    if (direct) reveal();
+  }, [direct, reveal]);
 
   const item = {
     hidden: { opacity: 0, y: reduce ? 0 : 20 },
@@ -48,11 +54,19 @@ export default function CustomCanvasTemplate({
       {isOpen && <EdgeEffect key={theme.effect} effect={theme.effect} palette={theme.palette} />}
       <AnimatePresence mode="wait">
         {!isOpen ? (
-          <CustomCover key="cover" theme={theme} onOpen={open} transition={transition} />
+          <CustomCover
+            key="cover"
+            theme={theme}
+            // A cover that opens itself must not pull focus into the preview frame.
+            onOpen={previewCover ? reveal : open}
+            transition={transition}
+            openAfterMs={previewCover?.openAfterMs}
+            height={previewCover?.height}
+          />
         ) : (
           <motion.div
             key="card"
-            initial="hidden"
+            initial={previewCover && reduce ? false : "hidden"}
             animate="show"
             variants={{ show: { transition: { staggerChildren: 0.16, delayChildren: 0.15 } } }}
             className="relative z-10 flex w-full max-w-xl flex-col items-center px-4 text-center"

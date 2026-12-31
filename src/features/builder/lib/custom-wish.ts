@@ -8,6 +8,7 @@ import {
   type MoodId,
 } from "@/features/templates/custom/theme";
 import type { BuilderState } from "../types";
+import { SURPRISE_LOOKS } from "./surprise-looks";
 
 export interface QuickChoice {
   id: string;
@@ -60,11 +61,23 @@ export function currentMood(theme: CustomTheme): MoodId | null {
   );
 }
 
-/** A matching set that differs from the current one. */
+/** A matching mix. The colours always change, so the same look never comes twice in a row. */
 export function surpriseLook(theme: CustomTheme, random: () => number = Math.random): CustomTheme {
-  const now = currentMood(theme);
-  const others = MOOD_IDS.filter((id) => id !== now);
-  return { ...theme, ...MOODS[others[Math.floor(random() * others.length)]] };
+  const pick = <T>(list: readonly T[]): T =>
+    list[Math.min(list.length - 1, Math.floor(random() * list.length))];
+  const fresh = SURPRISE_LOOKS.map((base) => ({
+    ...base,
+    palette: base.palette.filter((id) => id !== theme.palette),
+  })).filter((base) => base.palette.length > 0);
+  const base = pick(fresh);
+  return {
+    ...theme,
+    palette: pick(base.palette),
+    effect: pick(base.effect),
+    font: pick(base.font),
+    opening: pick(base.opening),
+    sticker: pick(base.sticker),
+  };
 }
 
 /** The complete look of a custom wish; undefined for every other occasion. */

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_THEME, MOODS } from "@/features/templates/custom/theme";
+import { DEFAULT_THEME, MOODS, toSafeTheme } from "@/features/templates/custom/theme";
 import {
   applyQuickChoice,
   currentMood,
@@ -11,6 +11,7 @@ import {
   wishTheme,
 } from "./custom-wish";
 import { withCustomFirst } from "./occasions";
+import { SURPRISE_LOOKS } from "./surprise-looks";
 
 test("a quick choice sets the name, heading and look", () => {
   const theme = applyQuickChoice(newCustomTheme(), QUICK_CHOICES[1]);
@@ -39,13 +40,38 @@ test("analytics never get typed text", () => {
   assert.equal(quickChoiceId("Rahul's secret party"), "other");
 });
 
-test("surprise always changes the look and keeps the words", () => {
-  const theme = { ...newCustomTheme(), title: "Hi", ...MOODS.cute };
-  for (const r of [0, 0.3, 0.6, 0.999]) {
-    const next = surpriseLook(theme, () => r);
-    assert.notEqual(currentMood(next), "cute");
+test("surprise always changes the colours and keeps the words", () => {
+  let theme = { ...newCustomTheme(), title: "Hi", occasionName: "Holi" };
+  for (let i = 0; i < 200; i++) {
+    const next = surpriseLook(theme);
+    assert.notEqual(next.palette, theme.palette);
     assert.equal(next.title, "Hi");
+    assert.equal(next.occasionName, "Holi");
+    assert.deepEqual(toSafeTheme(next), next);
+    theme = next;
   }
+  for (const r of [0, 0.999, 1]) {
+    const next = surpriseLook(theme, () => r);
+    assert.deepEqual(toSafeTheme(next), next);
+  }
+});
+
+test("every surprise value is allowed, and fields mix within a look", () => {
+  for (const base of SURPRISE_LOOKS) {
+    for (const key of Object.keys(base) as (keyof typeof base)[]) {
+      for (const value of base[key]) {
+        assert.equal(toSafeTheme({ [key]: value })[key], value);
+      }
+    }
+  }
+  let n = 0;
+  const looks = new Set(
+    Array.from({ length: 100 }, () => {
+      const look = surpriseLook(newCustomTheme(), () => (n = (n + 0.137) % 1));
+      return currentMood(look) ?? JSON.stringify(look);
+    }),
+  );
+  assert.ok(looks.size > 6);
 });
 
 test("only custom wishes have a theme, and it is always complete", () => {
