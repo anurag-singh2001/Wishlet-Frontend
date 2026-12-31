@@ -5,6 +5,28 @@ export interface MessageSuggestion {
 }
 
 const SUGGESTIONS: Record<string, MessageSuggestion[]> = {
+  custom: [
+    {
+      id: "custom-1",
+      style: "Heartfelt",
+      text: "I wanted to make something just for you, because you mean so much to me. I hope today is as special as you are.",
+    },
+    {
+      id: "custom-2",
+      style: "Short & sweet",
+      text: "Thinking of you today and sending lots of love your way.",
+    },
+    {
+      id: "custom-3",
+      style: "Cheerful",
+      text: "Today calls for a celebration! Wishing you laughter, good food and all your favourite people around you.",
+    },
+    {
+      id: "custom-4",
+      style: "Warm",
+      text: "Here's to the memories we've made and all the ones still to come. So glad I get to share this moment with you.",
+    },
+  ],
   birthday: [
     {
       id: "birthday-1",

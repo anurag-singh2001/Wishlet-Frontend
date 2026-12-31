@@ -1,3 +1,5 @@
+import type { CustomTheme } from "@/features/templates/custom/theme";
+
 export interface BuilderState {
   occasion: string;
   templateId: string;
@@ -13,6 +15,8 @@ export interface BuilderState {
   voice?: VoiceClip;
   /** Recipients may react to the wish (default true). */
   reactionsEnabled?: boolean;
+  /** Look of a "Make your own" wish, as typed so far (see `wishTheme` for the safe one). */
+  theme?: CustomTheme;
 }
 
 export interface VoiceClip {

@@ -18,8 +18,8 @@ export function GoogleAnalytics() {
 
   useEffect(() => {
     if (!isAnalyticsEnabled() || pathname === "/preview") return;
-    const url = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "");
-    trackPageView(url);
+    const query = searchParams?.toString();
+    trackPageView(pathname, query ? `?${query}` : "");
   }, [pathname, searchParams]);
 
   if (!isAnalyticsEnabled()) return null;
@@ -38,8 +38,10 @@ export function GoogleAnalytics() {
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
+            var onWish = window.location.pathname.indexOf('/w/') === 0;
             gtag('config', '${GA_MEASUREMENT_ID}', {
-              page_path: window.location.pathname,
+              page_path: onWish ? '/w/[wish]' : window.location.pathname,
+              ...(onWish ? { page_location: window.location.origin + '/w/[wish]', page_title: 'Wish' } : {}),
               debug_mode: ${process.env.NODE_ENV === "development"}
             });
           `,

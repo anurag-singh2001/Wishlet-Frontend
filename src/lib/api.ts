@@ -1,3 +1,4 @@
+import { wishTheme } from "@/features/builder/lib/custom-wish";
 import type { ApiTemplate, BuilderState } from "@/features/builder/types";
 import { authHeaders } from "./auth-token";
 
@@ -101,6 +102,8 @@ export async function createWish(payload: BuilderState): Promise<CreatedWish> {
         voicePublicId: payload.voice?.publicId,
         voiceDuration: payload.voice?.duration,
         reactionsEnabled: payload.reactionsEnabled ?? true,
+        // Left out of the JSON for every other occasion.
+        theme: wishTheme(payload),
       },
     }),
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import { CUSTOM_OCCASION } from "@/features/templates/custom/theme";
 import { templateRegistry } from "@/features/templates/registry";
 import { useActiveFestival } from "@/features/festivals/components/FestivalProvider";
 import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
@@ -17,8 +18,12 @@ export function Occasions(): React.JSX.Element {
       return local ? { ...local, label: c.label || local.label } : null;
     })
     .filter((o): o is LandingOccasion => o !== null)
-    // The active festival goes first.
-    .sort((a, b) => Number(b.id === festival?.id) - Number(a.id === festival?.id));
+    // The active festival goes first, "Make your own" last.
+    .sort(
+      (a, b) =>
+        Number(b.id === festival?.id) - Number(a.id === festival?.id) ||
+        Number(a.id === CUSTOM_OCCASION) - Number(b.id === CUSTOM_OCCASION),
+    );
   const designCount = (id: string): number =>
     config.templates.filter((t) => t.occasion === id && templateRegistry[t.id]).length;
 

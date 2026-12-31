@@ -58,7 +58,7 @@ export function EdgeEffect({ effect, palette }: EdgeEffectProps): React.JSX.Elem
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
       <div className="sticky top-0 h-dvh overflow-hidden">
         {Array.from({ length: COUNT[effect] }, (_, i) => {
-          const side = rand(i, 0) * 13;
+          const side = rand(i, 0) * 6;
           const place: React.CSSProperties =
             i % 2 === 0 ? { left: `${side.toFixed(2)}%` } : { right: `${side.toFixed(2)}%` };
           const size = Math.round(10 + rand(i, 1) * 10);

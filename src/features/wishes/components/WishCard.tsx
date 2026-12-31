@@ -66,7 +66,10 @@ export function WishCard({
 
   const name = wish.recipientName || "";
   const tint = OCCASIONS.find((o) => o.id === wish.occasion)?.tint ?? "#EEF0FF";
-  const meta = [occasionLabel(wish.occasion), formatDate(wish.createdAt || data?.createdAt)]
+  const meta = [
+    wish.theme?.occasionName || occasionLabel(wish.occasion),
+    formatDate(wish.createdAt || data?.createdAt),
+  ]
     .filter(Boolean)
     .join(" · ");
   const opens = data?.viewCount;
@@ -92,6 +95,7 @@ export function WishCard({
         recipientName={name}
         occasion={wish.occasion}
         tint={tint}
+        theme={wish.theme}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1 self-stretch sm:w-full sm:flex-none">
         <strong className="truncate font-display text-[18px] text-ink">

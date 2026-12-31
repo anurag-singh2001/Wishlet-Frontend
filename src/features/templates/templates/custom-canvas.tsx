@@ -45,7 +45,7 @@ export default function CustomCanvasTemplate({
       style={{ backgroundColor: background, color: text }}
     >
       <AmbientGlow color1={soft} color2={soft} opacity={dark ? 0.3 : 0.4} />
-      {isOpen && <EdgeEffect effect={theme.effect} palette={theme.palette} />}
+      {isOpen && <EdgeEffect key={theme.effect} effect={theme.effect} palette={theme.palette} />}
       <AnimatePresence mode="wait">
         {!isOpen ? (
           <CustomCover key="cover" theme={theme} onOpen={open} transition={transition} />
@@ -103,7 +103,7 @@ export default function CustomCanvasTemplate({
                 </p>
               </motion.div>
             )}
-            <motion.div variants={item} className="mt-14">
+            <motion.div variants={item} className="-mx-6 mt-14">
               <WishletBranding theme={dark ? "night" : "neutral"} />
             </motion.div>
           </motion.div>

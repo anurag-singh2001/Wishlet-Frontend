@@ -1,9 +1,13 @@
+import type { CustomTheme } from "@/features/templates/custom/theme";
+
 const KEY = "wishlet:owned";
 
 export interface WishMeta {
   recipientName?: string;
   occasion?: string;
   templateId?: string;
+  /** "Make your own" wishes only. */
+  theme?: CustomTheme;
   createdAt?: string;
   /** ISO time the link stops working; absent on old wishes (never expire). */
   expiresAt?: string;

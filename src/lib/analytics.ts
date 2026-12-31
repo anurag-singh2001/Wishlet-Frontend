@@ -28,13 +28,27 @@ declare global {
 const isDev = process.env.NODE_ENV === "development";
 
 /**
+ * Page details for GA4. A wish link can hold the occasion name the sender typed and `?to=Name`,
+ * and its title holds names, so every wish is reported as the same page.
+ */
+export function pageFields(pathname: string, search = ""): Record<string, string> {
+  if (!pathname.startsWith("/w/")) return { page_path: pathname + search };
+  const path = "/w/[wish]";
+  return {
+    page_path: path,
+    page_location: `${window.location.origin}${path}`,
+    page_title: "Wish",
+  };
+}
+
+/**
  * Send a GA4 page_view event.
  * Called automatically by the GoogleAnalytics component on route changes.
  */
-export function trackPageView(url: string) {
+export function trackPageView(pathname: string, search = "") {
   if (!isAnalyticsEnabled() || typeof window === "undefined" || !window.gtag) return;
   window.gtag("config", GA_MEASUREMENT_ID, {
-    page_path: url,
+    ...pageFields(pathname, search),
     ...(isDev ? { debug_mode: true } : {}),
   });
 }
@@ -60,10 +74,16 @@ export function trackCreateWishStarted() {
 }
 
 /** Triggered when a Wishlet has been successfully created and persisted */
-export function trackWishCreated(params: { occasion: string; template: string }) {
+export function trackWishCreated(params: {
+  occasion: string;
+  template: string;
+  /** "Make your own" wishes: ids only, never text the user typed. */
+  custom?: { choice: string; palette: string; effect: string; font: string };
+}) {
   trackEvent("wish_created", {
     occasion: params.occasion,
     template: params.template,
+    ...params.custom,
   });
 }
 

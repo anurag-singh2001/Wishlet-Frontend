@@ -126,10 +126,11 @@ export function isDarkPalette(id: PaletteId): boolean {
 /** Everyday words that read better in lower case mid-sentence; names like Holi keep their capital. */
 const COMMON_NAMES = ["farewell", "wedding", "baby shower", "housewarming", "just because"];
 
-/** "A farewell wish for you", from the typed occasion name. */
+/** "A farewell wish for you", or "Rahul's first job: a wish for you" when that would read badly. */
 export function wishLine(occasionName: string): string {
   const lower = occasionName.toLowerCase();
   if (lower === DEFAULT_THEME.occasionName.toLowerCase()) return "A special wish for you";
   const name = COMMON_NAMES.includes(lower) ? lower : occasionName;
+  if (/['’]/.test(name) || name.split(/\s+/).length > 2) return `${name}: a wish for you`;
   return `${/^[aeiou]/i.test(name) ? "An" : "A"} ${name} wish for you`;
 }

@@ -1,9 +1,10 @@
 import type { OwnedWishSummary } from "@/lib/auth-api";
+import { toSafeTheme } from "@/features/templates/custom/theme";
 import { readJson, requireUser, type Route } from "../http";
 import { MOCK_TOKEN, MOCK_USER, type StoredWish } from "../state";
 import { isExpired, reactionCounts, reactionsEnabled } from "../wish-model";
 
-function summary(wish: StoredWish): OwnedWishSummary & { theme?: unknown } {
+function summary(wish: StoredWish): OwnedWishSummary {
   return {
     slug: wish.slug,
     occasion: wish.occasion,
@@ -15,7 +16,7 @@ function summary(wish: StoredWish): OwnedWishSummary & { theme?: unknown } {
     reactions: reactionCounts(wish),
     reactionsEnabled: reactionsEnabled(wish),
     // Custom wishes carry their theme.
-    ...(wish.occasion === "custom" ? { theme: wish.content.theme } : {}),
+    ...(wish.occasion === "custom" ? { theme: toSafeTheme(wish.content.theme) } : {}),
   };
 }
 
