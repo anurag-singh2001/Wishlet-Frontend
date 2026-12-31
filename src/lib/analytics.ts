@@ -27,17 +27,32 @@ declare global {
 
 const isDev = process.env.NODE_ENV === "development";
 
+const WISH_PATH = "/w/[wish]";
+const isWish = (pathname: string): boolean => pathname.startsWith("/w/");
+
+/** Set once a wish was open here: until then the page title cannot hold a name or typed text. */
+let wishSeen = false;
+
 /**
  * Page details for GA4. A wish link can hold the occasion name the sender typed and `?to=Name`,
- * and its title holds names, so every wish is reported as the same page.
+ * and its title holds names, so every wish is reported as the same page. GA keeps these values
+ * for later events, so other pages always set their own.
  */
-export function pageFields(pathname: string, search = ""): Record<string, string> {
-  if (!pathname.startsWith("/w/")) return { page_path: pathname + search };
-  const path = "/w/[wish]";
+export function pageFields(
+  pathname: string,
+  search: string,
+  origin: string,
+  referrer: string,
+): Record<string, string> {
+  const wish = isWish(pathname);
+  wishSeen ||= wish;
+  const path = wish ? WISH_PATH : pathname + search;
   return {
     page_path: path,
-    page_location: `${window.location.origin}${path}`,
-    page_title: "Wish",
+    page_location: origin + path,
+    // After a wish, the old title can still be showing when this runs.
+    ...(wishSeen && { page_title: wish ? "Wish" : "Wishlet" }),
+    ...(referrer.startsWith(`${origin}/w/`) && { page_referrer: origin + WISH_PATH }),
   };
 }
 
@@ -48,7 +63,7 @@ export function pageFields(pathname: string, search = ""): Record<string, string
 export function trackPageView(pathname: string, search = "") {
   if (!isAnalyticsEnabled() || typeof window === "undefined" || !window.gtag) return;
   window.gtag("config", GA_MEASUREMENT_ID, {
-    ...pageFields(pathname, search),
+    ...pageFields(pathname, search, window.location.origin, document.referrer),
     ...(isDev ? { debug_mode: true } : {}),
   });
 }
