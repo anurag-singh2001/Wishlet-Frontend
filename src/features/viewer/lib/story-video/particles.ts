@@ -1,4 +1,5 @@
-export type ParticleKind = "confetti" | "petals" | "sparkles" | "motes" | "snow";
+export type ParticleKind =
+  "confetti" | "petals" | "sparkles" | "motes" | "snow" | "hearts" | "none";
 
 interface Particle {
   x: number;
@@ -17,6 +18,15 @@ const COLORS: Record<ParticleKind, string[]> = {
   sparkles: ["#fcd34d", "#fde68a", "#fbbf24", "#86a96b", "#a3b18a"],
   motes: ["#ffffff", "#e0e7ff", "#fef3c7"],
   snow: ["#ffffff", "#e6f1f3"],
+  hearts: ["#f43f5e", "#fb7185", "#ec4899"],
+  none: [],
+};
+
+// Mid tones: visible on both the light and the dark palettes of "Make your own".
+const CUSTOM_COLORS: Partial<Record<ParticleKind, string[]>> = {
+  petals: ["#f43f5e", "#fb7185", "#f472b6", "#f97316"],
+  sparkles: ["#f59e0b", "#eab308", "#a78bfa", "#38bdf8"],
+  snow: ["#7dabd8", "#93b4d4", "#a5c4e0"],
 };
 
 export function kindForOccasion(occasion: string): ParticleKind {
@@ -42,9 +52,10 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-export function createParticles(kind: ParticleKind): Particle[] {
+export function createParticles(kind: ParticleKind, custom = false): Particle[] {
+  if (kind === "none") return [];
   const rand = mulberry32(20240607);
-  const colors = COLORS[kind];
+  const colors = (custom && CUSTOM_COLORS[kind]) || COLORS[kind];
   const count = kind === "confetti" ? 70 : 34;
   return Array.from({ length: count }, () => {
     // Prefer the side bands so the centre text stays readable.
@@ -94,6 +105,9 @@ function drawShape(
     ctx.rotate(spin);
     ctx.scale(1, Math.cos(spin * 1.7));
     ctx.fillRect(-s / 2, -s / 4, s, s / 2);
+  } else if (kind === "hearts") {
+    ctx.rotate(Math.sin(spin) * 0.25);
+    heart(ctx, s);
   } else if (kind === "petals") {
     ctx.rotate(Math.sin(spin) * 0.8);
     if (p.shape === 0) heart(ctx, s);
@@ -130,7 +144,7 @@ export function drawParticles(
   h: number,
 ): void {
   const k = w / 1080;
-  const rising = kind === "motes" || kind === "sparkles";
+  const rising = kind === "motes" || kind === "sparkles" || kind === "hearts";
   for (const p of particles) {
     const travel = (p.y + p.speed * t) % 1.2;
     const fy = (rising ? 1.1 - travel : travel - 0.1) * h;

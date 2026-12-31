@@ -13,6 +13,7 @@ import { DeleteWishSheet } from "./DeleteWishSheet";
 import { SaveToAccount } from "./SaveToAccount";
 import { PersonalLinks } from "./PersonalLinks";
 import { ShareActions } from "./ShareActions";
+import { wishTheme } from "../lib/custom-wish";
 import type { BuilderState } from "../types";
 
 interface SuccessScreenProps {
@@ -70,6 +71,7 @@ export function SuccessScreen({
             message={state.message}
             occasion={state.occasion}
             photo={state.photos[0]}
+            theme={wishTheme(state)}
             cover
             title={`Preview of ${name || "your"} wish`}
           />

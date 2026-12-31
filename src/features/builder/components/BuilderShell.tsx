@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { Button, Sheet } from "@/components/ui";
+import { Button, Sheet, Skeleton } from "@/components/ui";
 import { trackCreateWishStarted } from "@/lib/analytics";
 import { AnnouncementBanner } from "@/features/site-config/components/AnnouncementBanner";
 import { SceneCap } from "@/features/festivals/components/SceneCap";
 import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
+import { CUSTOM_OCCASION } from "@/features/templates/custom/theme";
+import { useCustomWish } from "../hooks/use-custom-wish";
 import { useGenerateWish } from "../hooks/use-generate-wish";
 import { DEFAULT_GROUP_LABEL } from "./AudienceField";
 import { DEFAULT_TEMPLATES, templatesFor } from "../lib/occasions";
@@ -18,6 +21,11 @@ import { StepDesign } from "./StepDesign";
 import { StepDetails } from "./StepDetails";
 import { StepOccasion } from "./StepOccasion";
 import { SuccessScreen } from "./SuccessScreen";
+
+// Loaded on demand: it brings the four card fonts, which other occasions do not need here.
+const StepCustomise = dynamic(() => import("./StepCustomise").then((m) => m.StepCustomise), {
+  loading: () => <Skeleton className="m-5 h-96" />,
+});
 
 const INITIAL_STATE: BuilderState = {
   occasion: "",
@@ -46,7 +54,8 @@ export function BuilderShell(): React.ReactElement {
   // Bundled defaults render immediately; the API (which may be waking from sleep) refines them.
   const config = useSiteConfig();
   const templates: ApiTemplate[] = config.templates.length ? config.templates : DEFAULT_TEMPLATES;
-  const deepLinked = config.occasions.some((o) => o.id === occasionParam);
+  const deepLinked =
+    occasionParam !== CUSTOM_OCCASION && config.occasions.some((o) => o.id === occasionParam);
 
   const [step, setStep] = useState<BuilderStep>(deepLinked ? 2 : 1);
   const [state, setState] = useState<BuilderState>(() => {
@@ -94,16 +103,28 @@ export function BuilderShell(): React.ReactElement {
     setStepError("");
   };
 
+  const custom = useCustomWish({
+    state,
+    update,
+    onSelect: selectOccasion,
+    // `/build?occasion=custom` opens the card in step 1: it still needs a name.
+    requested:
+      occasionParam === CUSTOM_OCCASION && config.occasions.some((o) => o.id === CUSTOM_OCCASION),
+  });
+  const customStep = custom.active && step === 2;
+
   const errors = attempted ? validateDetails(state) : {};
 
   const goNext = (): void => {
     setStepError("");
     if (step === 1) {
       if (!state.occasion) return setStepError("Pick an occasion to continue");
+      if (!custom.check("occasionName")) return;
       return setStep(2);
     }
     if (step === 2) {
       if (!state.templateId) return setStepError("Pick a design to continue");
+      if (!custom.check("title")) return;
       return setStep(3);
     }
     setAttempted(true);
@@ -140,9 +161,27 @@ export function BuilderShell(): React.ReactElement {
           onBack={() => setStep((s) => (s > 1 ? ((s - 1) as BuilderStep) : s))}
           onPreview={() => setPreviewOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto px-5 py-6">
+        <main
+          className={
+            customStep ? "flex min-h-0 flex-1 flex-col" : "flex-1 overflow-y-auto px-5 py-6"
+          }
+        >
           {step === 1 ? (
-            <StepOccasion value={state.occasion} templates={templates} onSelect={selectOccasion} />
+            <StepOccasion
+              value={state.occasion}
+              templates={templates}
+              onSelect={selectOccasion}
+              customTheme={custom.theme}
+              customError={custom.errors.occasionName}
+              onCustomTheme={custom.setTheme}
+            />
+          ) : customStep ? (
+            <StepCustomise
+              state={state}
+              theme={custom.theme}
+              error={custom.errors.title}
+              onTheme={custom.setTheme}
+            />
           ) : step === 2 ? (
             <StepDesign
               occasion={state.occasion}
@@ -169,7 +208,11 @@ export function BuilderShell(): React.ReactElement {
           <div className="relative">
             <SceneCap variant={2} />
             <Button size="lg" fullWidth loading={isPending} disabled={uploading} onClick={goNext}>
-              {uploading ? "Uploading..." : NEXT_LABEL[step]}
+              {uploading
+                ? "Uploading..."
+                : step === 1 && custom.active
+                  ? "Next: design your wish"
+                  : NEXT_LABEL[step]}
             </Button>
           </div>
         </footer>

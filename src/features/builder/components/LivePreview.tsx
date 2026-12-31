@@ -2,6 +2,7 @@
 
 import React from "react";
 import { TemplateFrame } from "@/features/templates/components/TemplateFrame";
+import { wishTheme } from "../lib/custom-wish";
 import type { BuilderState } from "../types";
 
 interface LivePreviewProps {
@@ -31,6 +32,7 @@ export function LivePreview({ state, fill = false }: LivePreviewProps): React.Re
           message={state.message || "Your message will appear here."}
           occasion={state.occasion}
           photo={state.photos[0]}
+          theme={wishTheme(state)}
           cover
           title="Live preview of your wish"
         />

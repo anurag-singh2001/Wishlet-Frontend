@@ -6,6 +6,7 @@ import { BirthdayNeonStory } from "./birthday-neon";
 import { ChristmasSnowglobeStory } from "./christmas-snowglobe";
 import { CongratulationsCelebrationStory } from "./congratulations-celebration";
 import { CongratulationsGoldStory } from "./congratulations-gold";
+import { CustomCanvasStory } from "./custom-canvas";
 import { DiwaliDiyasStory } from "./diwali-diyas";
 import { NewYearMidnightStory } from "./newyear-midnight";
 import { OccasionStory } from "./OccasionStory";
@@ -33,6 +34,7 @@ export const storyCards: Record<string, StoryCard> = {
   "diwali-diyas": DiwaliDiyasStory,
   "christmas-snowglobe": ChristmasSnowglobeStory,
   "newyear-midnight": NewYearMidnightStory,
+  "custom-canvas": CustomCanvasStory,
 };
 
 export function getStoryCard(templateId: string): StoryCard {

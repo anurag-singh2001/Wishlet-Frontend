@@ -18,11 +18,12 @@ export function GoogleAnalytics() {
 
   useEffect(() => {
     if (!isAnalyticsEnabled() || pathname === "/preview") return;
-    const url = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "");
-    trackPageView(url);
+    const query = searchParams?.toString();
+    trackPageView(pathname, query ? `?${query}` : "");
   }, [pathname, searchParams]);
 
-  if (!isAnalyticsEnabled()) return null;
+  // Previews carry the unsent wish in their URL, so nothing loads there at all.
+  if (!isAnalyticsEnabled() || pathname === "/preview") return null;
 
   return (
     <>
@@ -38,8 +39,12 @@ export function GoogleAnalytics() {
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
+            var wishUrl = window.location.origin + '/w/';
+            var onWish = window.location.pathname.indexOf('/w/') === 0;
             gtag('config', '${GA_MEASUREMENT_ID}', {
-              page_path: window.location.pathname,
+              page_path: onWish ? '/w/[wish]' : window.location.pathname,
+              ...(onWish ? { page_location: window.location.origin + '/w/[wish]', page_title: 'Wish' } : {}),
+              ...(document.referrer.indexOf(wishUrl) === 0 ? { page_referrer: wishUrl + '[wish]' } : {}),
               debug_mode: ${process.env.NODE_ENV === "development"}
             });
           `,

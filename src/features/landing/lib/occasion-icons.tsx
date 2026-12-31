@@ -4,6 +4,8 @@ export interface LandingOccasion {
   bg: string;
   stroke: string;
   icon: React.ReactNode;
+  /** Shown instead of the number of designs. */
+  note?: string;
 }
 
 export const LANDING_OCCASIONS: LandingOccasion[] = [
@@ -95,6 +97,19 @@ export const LANDING_OCCASIONS: LandingOccasion[] = [
       <>
         <path d="M7 15a5 5 0 0 1 0-10 6 6 0 0 1 11 3 4 4 0 0 1-1 7z" />
         <path d="M9 19l-1 2M13 19l-1 2M17 19l-1 2" />
+      </>
+    ),
+  },
+  {
+    id: "custom",
+    label: "Make your own",
+    bg: "#F3EEFF",
+    stroke: "#6D28D9",
+    note: "Your own look",
+    icon: (
+      <>
+        <path d="M4 20L15 9M13 7l4 4" />
+        <path d="M18 3v4M16 5h4M7 4v3M5.5 5.5h3M19 14v3M17.5 15.5h3" />
       </>
     ),
   },

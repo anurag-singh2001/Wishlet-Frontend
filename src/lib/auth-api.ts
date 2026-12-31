@@ -1,3 +1,4 @@
+import type { CustomTheme } from "@/features/templates/custom/theme";
 import { API_URL, type ReactionId } from "./api";
 import { authHeaders, type AuthSession, type AuthUser } from "./auth-token";
 
@@ -16,6 +17,8 @@ export interface OwnedWishSummary {
   viewCount: number;
   reactions: Record<ReactionId, number>;
   reactionsEnabled: boolean;
+  /** "Make your own" wishes only. */
+  theme?: CustomTheme;
 }
 
 async function failure(res: Response): Promise<Error> {

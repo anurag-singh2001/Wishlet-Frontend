@@ -4,6 +4,8 @@ export interface StoryCardProps {
   message: string;
   photo?: string;
   occasion: string;
+  /** `content.theme` of a "Make your own" wish; other cards ignore it. */
+  theme?: unknown;
   /** Reveal stage 0-4 for the animated story; undefined shows everything. */
   reveal?: number;
 }

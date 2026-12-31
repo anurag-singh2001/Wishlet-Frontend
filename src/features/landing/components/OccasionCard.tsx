@@ -43,7 +43,7 @@ export function OccasionCard({
         </svg>
       </span>
       <strong className="text-[15px] sm:text-base md:text-lg">{o.label}</strong>
-      <span className="text-sm text-muted">{designsLabel(count)}</span>
+      <span className="text-sm text-muted">{o.note ?? designsLabel(count)}</span>
     </Link>
   );
 }
