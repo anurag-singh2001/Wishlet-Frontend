@@ -13,7 +13,7 @@ export function ReactionsToggle({ enabled, onChange }: ReactionsToggleProps): Re
           Let recipients react
         </strong>
         <span id="b-react-hint" className="text-[13px] text-[#4B4766]">
-          They can tap ❤️ 🥹 🎉 😂 — only you see the counts.
+          They can tap ❤️ 🥲 🎉 😂 — only you see the counts.
         </span>
       </div>
       <button
