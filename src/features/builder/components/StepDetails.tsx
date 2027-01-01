@@ -1,5 +1,7 @@
 import React from "react";
 import { Field, Input, Textarea } from "@/components/ui";
+import { KeepForField } from "@/features/keep/components/KeepForField";
+import { DEFAULT_KEEP } from "@/features/keep/lib/keep-for";
 import { MESSAGE_MAX, type DetailErrors } from "../lib/validation";
 import type { Uploads } from "../hooks/use-uploads";
 import { AudienceField } from "./AudienceField";
@@ -71,7 +73,13 @@ export function StepDetails({
         enabled={state.reactionsEnabled ?? true}
         onChange={(reactionsEnabled) => update({ reactionsEnabled })}
       />
-      <p className="text-center text-[13px] text-[#4B4766]">Your link works for 24 hours.</p>
+      <KeepForField
+        value={state.keep ?? DEFAULT_KEEP}
+        onChange={(keep) => update({ keep })}
+        error={errors.keep}
+        hasPhoto={state.photos.length > 0}
+        hasVoice={Boolean(state.voice)}
+      />
     </div>
   );
 }

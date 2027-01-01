@@ -41,7 +41,7 @@ export function ViewerError({
       <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-ground p-6 text-center">
         <Logo size={48} wordmark={false} />
         <h1 className="font-display text-2xl font-extrabold text-ink">This wish has expired</h1>
-        <p className="max-w-sm text-muted">Wishlet links last 24 hours.</p>
+        <p className="max-w-sm text-muted">The sender chose how long it stayed open.</p>
         <Button href="/build" size="lg">
           Make your own wish
         </Button>

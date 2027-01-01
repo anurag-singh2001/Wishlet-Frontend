@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, type FormEvent } from "react";
 import { insights } from "@/lib/insights";
 import type { EventName } from "@/lib/insights/contract";
+import { DEFAULT_KEEP } from "@/features/keep/lib/keep-for";
 import { suggestionsFor } from "../lib/message-suggestions";
 import type { BuilderState } from "../types";
 
-const NOT_TYPING = ["file", "checkbox", "radio", "range"];
+const NOT_TYPING = ["file", "checkbox", "radio", "range", "date"];
 
 interface MakerInsights {
   designChosen: () => void;
@@ -29,7 +30,7 @@ export function useMakerInsights(state: BuilderState): MakerInsights {
   }, []);
 
   const track = useCallback(
-    (name: EventName, extra: Record<string, boolean> = {}): void => {
+    (name: EventName, extra: Record<string, string | boolean> = {}): void => {
       insights.track(name, { occasion, templateId, ...extra });
     },
     [occasion, templateId],
@@ -46,7 +47,11 @@ export function useMakerInsights(state: BuilderState): MakerInsights {
     detailsBack: () => track("details_back"),
     wordsDone: () => {
       const ideas = suggestionsFor(occasion, state.theme?.occasionName);
-      track("words_done", { suggested: ideas.some((s) => s.text === state.message) });
+      track("words_done", {
+        suggested: ideas.some((s) => s.text === state.message),
+        // The choice only, never the date.
+        keep: (state.keep ?? DEFAULT_KEEP).choice,
+      });
     },
     reset: () => {
       started.current = false;

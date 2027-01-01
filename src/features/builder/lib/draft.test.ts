@@ -63,3 +63,13 @@ test("an empty form is not worth keeping", () => {
   const empty = { ...state, occasion: "", recipientName: "", senderName: "", message: "" };
   assert.equal(isBlank({ ...empty, photos: [] }), true);
 });
+
+test("the keep choice is saved; a passed date or an old draft gives the default", () => {
+  assert.deepEqual(read({ state: { ...state, keep: { choice: "30", date: "" } } })?.state.keep, {
+    choice: "30",
+    date: "",
+  });
+  const passed = { ...state, keep: { choice: "date" as const, date: "2000-01-01" } };
+  assert.deepEqual(read({ state: passed })?.state.keep, { choice: "7", date: "" });
+  assert.equal(read({})?.state.keep, undefined);
+});

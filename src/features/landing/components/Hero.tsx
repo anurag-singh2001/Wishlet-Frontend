@@ -29,6 +29,7 @@ export function Hero(): React.JSX.Element {
           </Button>
         </div>
         <span className="text-sm text-muted">Takes about a minute · Works on any phone</span>
+        <span className="text-sm text-muted">You choose how long it stays, up to 90 days</span>
       </div>
       <div className="py-6 md:flex-1 md:py-0">
         <PhoneDemo />

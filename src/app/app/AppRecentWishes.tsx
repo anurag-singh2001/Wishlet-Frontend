@@ -7,6 +7,8 @@ import { Badge, Button, Skeleton } from "@/components/ui";
 import { occasionLabel } from "@/features/builder/lib/occasions";
 import { getWishStats } from "@/lib/api";
 import { removeWishToken } from "@/lib/wish-tokens";
+import { useWishEnd } from "@/features/wishes/hooks/use-wish-end";
+import { isOver, saysGone, shownEnd } from "@/features/wishes/lib/expiry-source";
 import { useNow } from "@/lib/expiry";
 import { ExpiryChip } from "@/features/wishes/components/ExpiryChip";
 import { useListedWishes } from "@/features/wishes/hooks/use-listed-wishes";
@@ -42,18 +44,21 @@ function Row({
     retry: false,
   });
   const data = wish.summary ?? stats.data;
-  const gone = stats.isError && ["FORBIDDEN", "NOT_FOUND", "EXPIRED"].includes(stats.error.message);
+  const gone = stats.isError && saysGone(stats.error);
+  // A refusal hides the row but keeps the token.
+  const hidden = gone || (stats.isError && stats.error.message === "FORBIDDEN");
   useEffect(() => {
-    if (!gone) return;
-    removeWishToken(wish.slug);
-    onGone(wish.slug);
-  }, [gone, wish.slug, onGone]);
+    if (gone) removeWishToken(wish.slug);
+    if (hidden) onGone(wish.slug);
+  }, [gone, hidden, wish.slug, onGone]);
+  const end = useWishEnd(wish, stats.data);
   const meta = [
     wish.theme?.occasionName || occasionLabel(wish.occasion) || label(wish.occasion),
     formatDate(wish.createdAt),
   ]
     .filter(Boolean)
     .join(" · ");
+  if (isOver(end)) return <></>;
   return (
     <Link
       href="/wishes"
@@ -65,7 +70,7 @@ function Row({
           {wish.recipientName ? `For ${wish.recipientName}` : "Your wish"}
         </strong>
         {meta && <span className="text-[13px] text-muted">{meta}</span>}
-        <ExpiryChip expiresAt={wish.expiresAt ?? data?.expiresAt} />
+        <ExpiryChip expiresAt={shownEnd(end)} />
       </span>
       {data ? (
         <Badge>

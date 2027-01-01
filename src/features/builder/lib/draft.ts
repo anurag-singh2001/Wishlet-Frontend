@@ -1,4 +1,5 @@
 import { toSafeTheme, type CustomTheme } from "@/features/templates/custom/theme";
+import { normalizeKeep } from "@/features/keep/lib/keep-for";
 import type { BuilderState, BuilderStep, VoiceClip } from "../types";
 
 const VERSION = 1;
@@ -54,6 +55,7 @@ function readState(value: unknown): BuilderState | null {
   const photos = value.photos.filter(isUploaded).slice(0, 1);
   const voice = readVoice(value.voice);
   const theme = readTheme(value.theme);
+  const keep = isRecord(value.keep) ? (value.keep as unknown as BuilderState["keep"]) : undefined;
   return {
     occasion: text(value.occasion, 60),
     templateId: text(value.templateId, 60),
@@ -68,6 +70,7 @@ function readState(value: unknown): BuilderState | null {
       : {}),
     ...(voice ? { voice } : {}),
     ...(theme ? { theme } : {}),
+    ...(keep ? { keep } : {}),
   };
 }
 
@@ -91,7 +94,10 @@ export function parseDraft(raw: string | null, now: number, owner: string | null
   if (now - savedAt > DRAFT_MAX_AGE_MS || savedAt - now > CLOCK_SLACK_MS) return null;
   const draftOwner = typeof value.owner === "string" ? value.owner : null;
   if (draftOwner !== null && draftOwner !== owner) return null;
-  const state = readState(value.state);
+  const read = readState(value.state);
+  // A choice that no longer works becomes the default.
+  const state = read && { ...read, keep: normalizeKeep(read.keep, now) };
+  if (state && !state.keep) delete state.keep;
   return state ? { savedAt, owner: draftOwner, step, link: text(value.link, 60), state } : null;
 }
 

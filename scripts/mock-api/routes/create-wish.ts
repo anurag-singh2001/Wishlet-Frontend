@@ -1,10 +1,9 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { HttpError, readJson, requireUser, type Route } from "../http";
+import { resolveExpiresAt } from "../keep-for";
 import { publicConfig } from "../site-config";
 import type { StoredWish } from "../state";
 import { publicContent, slugPrefix } from "../wish-model";
-
-const TTL_MS = 24 * 3_600_000;
 
 /** POST /wishes: stores the whole `content`; hidden occasions are refused like the backend. */
 export const createRoute: Route = {
@@ -12,7 +11,7 @@ export const createRoute: Route = {
   path: /^\/api\/v1\/wishes$/,
   handle: async ({ req, state }) => {
     const user = requireUser(req);
-    const { templateId, occasion, content } = await readJson(req);
+    const { templateId, occasion, content, keepFor } = await readJson(req);
     if (
       typeof templateId !== "string" ||
       typeof occasion !== "string" ||
@@ -27,7 +26,9 @@ export const createRoute: Route = {
     if (!templates.some((t) => t.id === templateId && t.occasion === occasion)) {
       throw new HttpError(400, "UNAVAILABLE", "This occasion or template is not available.");
     }
-    const stored = content as StoredWish["content"];
+    const stored = { ...(content as StoredWish["content"]) };
+    // Top-level only, as in the backend: never stored.
+    delete stored.keepFor;
     const wish: StoredWish = {
       id: randomUUID(),
       slug: `${slugPrefix(occasion, stored)}-${randomBytes(4).toString("hex")}`,
@@ -35,7 +36,7 @@ export const createRoute: Route = {
       occasion,
       content: stored,
       createdAt: new Date().toISOString(),
-      expiresAt: new Date(Date.now() + TTL_MS).toISOString(),
+      expiresAt: resolveExpiresAt(keepFor),
       ownerId: user.id,
       deleteToken: randomBytes(24).toString("base64url"),
       viewCount: 0,
