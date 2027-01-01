@@ -1,7 +1,15 @@
 import type { FontId } from "../custom/theme";
+import { cutText } from "../custom/word-fit";
 
 /** Script faces are drawn small, so they get larger sizes. */
-const SCALE: Record<FontId, number> = { classic: 1, handwritten: 1.22, modern: 1, fancy: 1.18 };
+const SCALE: Record<FontId, number> = {
+  classic: 1,
+  handwritten: 1.22,
+  modern: 1,
+  fancy: 1.18,
+  bold: 1,
+  friendly: 1,
+};
 
 export function titleSize(title: string, font: FontId): number {
   const length = [...title].length;
@@ -29,6 +37,7 @@ function lineCount(text: string): number {
 export function cardMessage(message: string, hasPhoto: boolean): string {
   const max = hasPhoto ? 200 : 360;
   const chars = [...message.trim()];
-  const text = chars.length > max ? `${chars.slice(0, max - 1).join("")}…` : chars.join("");
+  const whole = chars.join("");
+  const text = chars.length > max ? `${cutText(whole, max - 1)}…` : whole;
   return lineCount(text) > (hasPhoto ? 6 : 11) ? text.replace(/\s*\n\s*/g, " ") : text;
 }

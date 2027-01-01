@@ -13,6 +13,8 @@ test("custom card fonts follow the theme, with Kalam for Hindi", () => {
   assert.deepEqual(families({ font: "modern" }), ["Bricolage Grotesque", KALAM]);
   assert.deepEqual(families({ font: "fancy" }), ["Great Vibes", "Playfair Display", KALAM]);
   assert.deepEqual(families(undefined), ["Caveat", KALAM]);
+  assert.deepEqual(families({ font: "bold" }), ["Yeseva One", "Playfair Display", KALAM]);
+  assert.deepEqual(families({ font: "friendly" }), [KALAM]);
 });
 
 test("other templates keep their fonts whatever the theme says", () => {

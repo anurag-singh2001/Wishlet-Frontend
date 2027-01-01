@@ -1,4 +1,5 @@
-import type { EffectId } from "@/features/templates/custom/theme";
+import { AMOUNT_SCALE } from "@/features/templates/custom/sizes";
+import type { EffectId, Level } from "@/features/templates/custom/theme";
 import { kindForOccasion, type ParticleKind } from "./particles";
 
 const EFFECT_KINDS: Record<EffectId, ParticleKind> = {
@@ -22,4 +23,9 @@ export function particleChoice(effect: string | null, occasion: string): Particl
     return { kind: EFFECT_KINDS[effect as EffectId], custom: true };
   }
   return { kind: kindForOccasion(occasion), custom: false };
+}
+
+/** Particle count multiplier from the `x-wishlet-amount` header; 1 without a valid one. */
+export function particleScale(amount: string | null): number {
+  return amount && /^[1-5]$/.test(amount) ? AMOUNT_SCALE[Number(amount) as Level] : 1;
 }

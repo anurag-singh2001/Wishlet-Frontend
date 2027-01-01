@@ -1,5 +1,11 @@
-import { isDarkPalette, PALETTES, type EffectId, type PaletteId } from "../custom/theme";
-import { svgDataUri } from "./custom-canvas-sticker";
+import { themeColours } from "../custom/colours";
+import { patternTile } from "../custom/drawings/patterns";
+import { svgDataUri } from "../custom/drawings/svg";
+import { AMOUNT_SCALE } from "../custom/sizes";
+import type { CustomTheme, EffectId } from "../custom/theme";
+
+/** Page width the pattern tiles are drawn for. */
+const PAGE_WIDTH = 390;
 
 const COUNT: Record<Exclude<EffectId, "none">, number> = {
   confetti: 46,
@@ -33,22 +39,33 @@ function shape(effect: EffectId, s: number, color: string): string {
   }
 }
 
-/** Still pieces of the chosen effect down the left and right edges, over a soft glow. */
-export function edgeArt(
-  effect: EffectId,
-  palette: PaletteId,
-  width: number,
-  height: number,
-): string {
-  const { accent, soft } = PALETTES[palette];
-  const dark = isDarkPalette(palette);
+/** The chosen pattern over the whole image, as large as on a phone screen. */
+function patternFill(theme: CustomTheme, colour: string, width: number, height: number): string {
+  const tile = patternTile(theme.pattern, colour);
+  if (!tile) return "";
+  const scale = (Math.min(width, height) / PAGE_WIDTH).toFixed(3);
+  return (
+    `<defs><pattern id="p" patternUnits="userSpaceOnUse" width="${tile.size}" height="${tile.size}" patternTransform="scale(${scale})">${tile.body}</pattern></defs>` +
+    `<rect width="${width}" height="${height}" fill="url(#p)"/>`
+  );
+}
+
+/**
+ * Everything behind the words of an image: the pattern, a soft glow, and still pieces of the
+ * chosen effect down the left and right edges.
+ */
+export function edgeArt(theme: CustomTheme, width: number, height: number): string {
+  const { effect } = theme;
+  const { accent, soft, dark, pattern } = themeColours(theme);
   const colors = effect === "snow" ? [dark ? "#FFFFFF" : soft] : [accent, soft, soft];
   if (effect === "confetti") colors.push(dark ? "#FFFFFF" : "#F5B700", "#EF6F6C");
 
-  const count = effect === "none" ? 0 : COUNT[effect];
+  const count = effect === "none" ? 0 : Math.round(COUNT[effect] * AMOUNT_SCALE[theme.amount]);
   const rows = Math.ceil(count / 2);
   const pieces = Array.from({ length: count }, (_, i) => {
-    const side = 18 + rand(i, 0) * width * 0.09;
+    // Left-aligned words start nearer the edge than centred ones.
+    const spread = theme.align === "left" && i % 2 === 0 ? 0.03 : 0.09;
+    const side = 18 + rand(i, 0) * width * spread;
     const x = i % 2 === 0 ? side : width - side;
     const y = ((Math.floor(i / 2) + 0.2 + rand(i, 3) * 0.6) / rows) * height;
     const size = 24 + rand(i, 1) * 22;
@@ -64,6 +81,6 @@ export function edgeArt(
     `<circle cx="${width}" cy="${height}" r="${width * 0.65}" fill="url(#g)"/>`;
 
   return svgDataUri(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${glow}${pieces}</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${patternFill(theme, pattern, width, height)}${glow}${pieces}</svg>`,
   );
 }

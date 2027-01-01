@@ -12,6 +12,8 @@ interface StoryTextStyle {
   color: string;
   /** Width of the text area: a longer Hindi word cannot break, so it is drawn smaller. */
   maxWidth: number;
+  /** "left" for a left-aligned card; lines are centred otherwise. */
+  align?: "center" | "left";
 }
 
 /** Room around a word, in font sizes, for marks that reach past the line. */
@@ -63,7 +65,7 @@ export function storyText(
           style={{
             display: "flex",
             flexWrap: "wrap",
-            justifyContent: "center",
+            justifyContent: style.align === "left" ? "flex-start" : "center",
             columnGap: Math.round(style.size * 0.25),
             minHeight: Math.round(style.size * style.lineHeight),
           }}
