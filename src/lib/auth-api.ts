@@ -38,8 +38,10 @@ export async function signInWithGoogle(credential: string): Promise<AuthSession>
 }
 
 /** Throws Error("UNAUTHORIZED") when the session is missing or expired. */
-export async function getMe(): Promise<AuthUser> {
-  const res = await fetch(`${API_URL}/api/v1/me`, { headers: authHeaders() });
+export async function getMe(token: string): Promise<AuthUser> {
+  const res = await fetch(`${API_URL}/api/v1/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   if (!res.ok) throw await failure(res);
   const body = (await res.json()) as { user: AuthUser; isAdmin?: boolean };
   return { ...body.user, isAdmin: body.isAdmin === true };

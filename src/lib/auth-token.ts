@@ -9,7 +9,7 @@ export interface AuthUser {
   name: string | null;
   email: string;
   avatarUrl: string | null;
-  /** Set by `GET /me`; absent on a fresh sign-in until the next refresh. */
+  /** Set by `GET /me` only; absent until it has answered. */
   isAdmin?: boolean;
 }
 

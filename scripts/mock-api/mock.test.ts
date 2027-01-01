@@ -31,7 +31,7 @@ test("custom is off by default and appears last when switched on", async () => {
 test("a festival is in the config only while active", async () => {
   assert.ok(!(await ids()).includes("newyear"));
   const on = await call("/__mock?festival=newyear");
-  assert.deepEqual(on.body, { custom: false, festival: "newyear" });
+  assert.deepEqual(on.body, { custom: false, festival: "newyear", admin: true });
   const { body } = await call<SiteConfig>("/api/v1/config");
   assert.equal(body.activeFestival, "newyear");
   assert.ok(body.templates.some((t) => t.id === "newyear-midnight"));
@@ -60,6 +60,16 @@ test("GET /me returns { user, isAdmin } and needs the token", async () => {
   assert.deepEqual(Object.keys(me.body), ["user", "isAdmin"]);
   assert.equal(me.body.isAdmin, true);
   assert.equal((await call("/api/v1/me")).status, 401);
+});
+
+test("the mock user can be switched to a non-admin and back", async () => {
+  const isAdmin = async (): Promise<boolean> =>
+    (await call<{ isAdmin: boolean }>("/api/v1/me", { headers: auth })).body.isAdmin;
+  await call("/__mock?admin=0");
+  assert.equal(await isAdmin(), false);
+  assert.equal((await call("/api/v1/admin/config", { headers: auth })).status, 403);
+  await call("/__mock?admin=1");
+  assert.equal(await isAdmin(), true);
 });
 
 test("uploads a file through the signed URL", async () => {

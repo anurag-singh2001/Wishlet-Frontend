@@ -35,6 +35,8 @@ export interface MockState {
   wishes: StoredWish[];
   uploads: Map<string, Upload>;
   blocked: Set<string>;
+  /** Whether the mock user is an admin. */
+  admin: boolean;
 }
 
 const DAY_MS = 86_400_000;
@@ -84,5 +86,6 @@ export function createState(): MockState {
     wishes: seedWishes(),
     uploads: new Map(),
     blocked: new Set(),
+    admin: true,
   };
 }

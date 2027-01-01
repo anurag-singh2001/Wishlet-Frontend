@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function AdminRoute(): React.ReactElement {
   return (
-    <main className="min-h-dvh bg-ground">
+    <main className="safe-top safe-bottom min-h-dvh bg-ground">
       <Suspense fallback={<Skeleton className="m-5 h-96" />}>
         <AdminPage />
       </Suspense>
