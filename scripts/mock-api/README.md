@@ -15,7 +15,9 @@ Stop a running `npm run dev` first: Next allows one dev server per folder.
 
 ## Sign in
 
-Open the site, run this in the browser console, then reload. The mock user is an admin.
+Open the site, run this in the browser console, then reload. The mock user is an admin by default;
+<http://localhost:4001/__mock?admin=0> makes it an ordinary account (`admin=1` restores it). Reload
+the site afterwards, because `/me` is asked once per load or sign-in.
 
 ```js
 localStorage.setItem(
@@ -29,7 +31,7 @@ localStorage.setItem(
 
 ## Switches
 
-Both start off.
+`custom` and `festival` start off; `admin` starts on.
 
 - At start: `MOCK_CUSTOM=1`, `MOCK_FESTIVAL=diwali|christmas|newyear|none`
   (bash: `MOCK_CUSTOM=1 npm run dev:mock`; PowerShell: `$env:MOCK_CUSTOM="1"; npm run dev:mock`).

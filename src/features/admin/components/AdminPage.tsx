@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Card, Skeleton } from "@/components/ui";
 import { AuthGate } from "@/features/auth/AuthGate";
+import { homeHref } from "@/features/auth/session-state";
+import { useAuth } from "@/features/auth/use-auth";
 import { useAdminConfig } from "../hooks/use-admin";
 import { BrandingTab } from "./BrandingTab";
 import { FestivalsTab } from "./FestivalsTab";
@@ -29,6 +31,7 @@ function Panel({ tab }: { tab: TabId }): React.ReactElement {
 function AdminContent(): React.ReactElement {
   const [tab, setTab] = useState<TabId>("overview");
   const { isPending, error } = useAdminConfig();
+  const home = homeHref(useAuth().native);
 
   if (isPending) return <Skeleton className="m-5 h-96" />;
   if (error) {
@@ -41,7 +44,10 @@ function AdminContent(): React.ReactElement {
         <p className="mt-2 text-muted">
           {forbidden ? "This account is not an admin." : "Please try again in a moment."}
         </p>
-        <Link href="/" className="mt-4 inline-block font-bold text-brand underline">
+        <Link
+          href={home}
+          className="mt-2 inline-flex min-h-11 items-center font-bold text-brand underline"
+        >
           Back to home
         </Link>
       </Card>
@@ -52,7 +58,10 @@ function AdminContent(): React.ReactElement {
     <div className="mx-auto flex max-w-[960px] flex-col gap-4 px-5 py-6">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-[26px] font-extrabold text-ink">Admin</h1>
-        <Link href="/" className="text-sm font-bold text-brand">
+        <Link
+          href={home}
+          className="inline-flex min-h-11 items-center text-sm font-bold text-brand"
+        >
           Back to site
         </Link>
       </div>

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, Sheet } from "@/components/ui";
+import { showsAdminLink } from "./session-state";
 import { useAuth } from "./use-auth";
 
 const ITEM =
@@ -36,7 +37,7 @@ function Items({ onDone }: { onDone: () => void }): React.ReactElement {
   const { signOut, user } = useAuth();
   return (
     <div className="flex flex-col gap-1">
-      {user?.isAdmin && (
+      {showsAdminLink(user) && (
         <Link href="/admin" onClick={onDone} className={ITEM}>
           Admin
         </Link>

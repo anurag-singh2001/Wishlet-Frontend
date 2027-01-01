@@ -29,7 +29,7 @@ export const accountRoutes: Route[] = [
   {
     method: "GET",
     path: /^\/api\/v1\/me$/,
-    handle: ({ req }) => ({ body: { user: requireUser(req), isAdmin: true } }),
+    handle: ({ req, state }) => ({ body: { user: requireUser(req), isAdmin: state.admin } }),
   },
   {
     method: "GET",
