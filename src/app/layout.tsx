@@ -13,6 +13,7 @@ import { QueryProvider } from "@/components/providers/QueryProvider";
 import { NativeBackButton } from "@/components/providers/NativeBackButton";
 import { AppIconSync } from "@/components/providers/AppIconSync";
 import { AppIntro } from "@/components/providers/AppIntro";
+import { InsightsProvider } from "@/components/providers/InsightsProvider";
 import { NativeHomeRedirect } from "@/components/providers/NativeHomeRedirect";
 import { AuthProvider } from "@/features/auth/AuthProvider";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
@@ -110,7 +111,10 @@ export default async function RootLayout({
         <FestivalProvider festivalId={festival?.id ?? null}>
           <QueryProvider>
             <ToastProvider>
-              <AuthProvider>{children}</AuthProvider>
+              <AuthProvider>
+                {children}
+                <InsightsProvider />
+              </AuthProvider>
               <AppIconSync />
             </ToastProvider>
           </QueryProvider>

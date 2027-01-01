@@ -2,15 +2,17 @@
 
 import React from "react";
 import { TemplateFrame } from "@/features/templates/components/TemplateFrame";
+import { wishTheme } from "../lib/custom-wish";
 import type { BuilderState } from "../types";
 
 interface LivePreviewProps {
   state: BuilderState;
   /** Fill the parent's height instead of using the fixed phone height. */
   fill?: boolean;
+  playId?: number;
 }
 
-export function LivePreview({ state, fill = false }: LivePreviewProps): React.ReactElement {
+export function LivePreview({ state, fill = false, playId }: LivePreviewProps): React.ReactElement {
   return (
     <div
       className={`relative overflow-hidden rounded-[2.25rem] border-[10px] border-ink bg-surface shadow-xl ${
@@ -31,6 +33,8 @@ export function LivePreview({ state, fill = false }: LivePreviewProps): React.Re
           message={state.message || "Your message will appear here."}
           occasion={state.occasion}
           photo={state.photos[0]}
+          theme={wishTheme(state)}
+          playId={playId}
           cover
           title="Live preview of your wish"
         />

@@ -12,6 +12,12 @@ export interface TemplateProps {
    * the recipient's real view leaves it off.
    */
   autoOpen?: boolean;
+  /** Builder preview only: show the cover, then open it by itself. */
+  previewCover?: {
+    openAfterMs: number;
+    /** Visible page height in px, when the preview crops the bottom. */
+    height?: number;
+  };
 }
 
 export interface TemplateConfig {

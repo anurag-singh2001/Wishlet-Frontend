@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 import React from "react";
 
-export const runtime = "edge";
 export const alt = "Wishlet Preview";
 export const size = {
   width: 1200,
@@ -11,21 +10,41 @@ export const contentType = "image/png";
 
 import { getWish } from "@/lib/api";
 import { getOccasionTheme } from "@/features/viewer/lib/occasion-theme";
+import { CustomOgCard } from "@/features/viewer/lib/custom-og";
+import { CUSTOM_OCCASION, CUSTOM_TEMPLATE, toSafeTheme } from "@/features/templates/custom/theme";
+import { getStoryFonts } from "@/features/templates/story/fonts";
+import { loadHindiShaper } from "@/features/templates/story/hindi-shaper";
+import { loadStoryFonts, storyFontText } from "@/features/templates/story/load-fonts";
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
   let occasion = "special";
   let recipientName = "you";
+  let customTheme: unknown;
 
   try {
     {
       const data = await getWish(slug, { next: { revalidate: 60 } });
       occasion = data.occasion || "special";
       recipientName = data.content?.recipientName || "you";
+      if (occasion === CUSTOM_OCCASION) customTheme = data.content?.theme ?? {};
     }
   } catch (error) {
     console.error("Failed to fetch wish for OG image:", error);
+  }
+
+  if (customTheme !== undefined) {
+    const custom = toSafeTheme(customTheme);
+    const fonts = await loadStoryFonts(
+      getStoryFonts(CUSTOM_TEMPLATE, custom),
+      storyFontText(custom.title, recipientName),
+    );
+    const hindi = await loadHindiShaper(fonts, custom.title, recipientName);
+    return new ImageResponse(
+      <CustomOgCard theme={custom} recipientName={recipientName} hindi={hindi} />,
+      { ...size, ...(fonts.length > 0 && { fonts }) },
+    );
   }
 
   const theme = getOccasionTheme(occasion);

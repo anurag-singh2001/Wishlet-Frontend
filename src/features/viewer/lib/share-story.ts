@@ -114,16 +114,20 @@ async function shareFile(slug: string): Promise<void> {
   await navigator.share({ files: [file] });
 }
 
-/** Shares the animated story (or the PNG fallback), never the wish link. Cancel is silent. */
-export async function shareToInstagramStory(slug: string): Promise<void> {
+/**
+ * Shares the animated story (or the PNG fallback), never the wish link. Cancel is silent.
+ * False when it was cancelled, so nothing was shared.
+ */
+export async function shareToInstagramStory(slug: string): Promise<boolean> {
   try {
     if (getShareTarget() === "native") {
       await shareNative(slug);
-      return;
+    } else {
+      await shareFile(slug);
     }
-    await shareFile(slug);
+    return true;
   } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") return;
+    if (err instanceof DOMException && err.name === "AbortError") return false;
     if (err instanceof DOMException && err.name === "NotAllowedError") {
       throw new ShareNeedsRetryError("Share blocked: tap expired");
     }

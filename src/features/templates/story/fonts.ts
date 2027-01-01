@@ -3,6 +3,8 @@
  * `next/font` faces from `kit/fonts.ts`, so the story route loads these by name
  * (see `load-fonts.ts`). Cards reference them through the family constants below.
  */
+import { CUSTOM_TEMPLATE, toSafeTheme, type FontId } from "../custom/theme";
+
 export type StoryFontWeight = 400 | 600 | 700;
 
 export interface StoryFontFamily {
@@ -49,7 +51,29 @@ const STORY_FONTS: Record<string, StoryFontFamily[]> = {
   "newyear-midnight": [playfair, bricolage],
 };
 
+/** "Make your own": the chosen face, and a readable body face where the chosen one is a script. */
+const CUSTOM_FONTS: Record<FontId, { display: StoryFontFamily; body: StoryFontFamily }> = {
+  classic: { display: playfair, body: playfair },
+  handwritten: { display: caveat, body: caveat },
+  modern: { display: bricolage, body: bricolage },
+  fancy: { display: greatVibes, body: playfair },
+};
+
+/** `fontFamily` stacks for the custom card. Kalam follows for the Devanagari letters. */
+export function customFamilies(font: FontId): { display: string; body: string; weight: 400 | 700 } {
+  const { display, body } = CUSTOM_FONTS[font];
+  return {
+    display: `${display.family}, ${KALAM}`,
+    body: `${body.family}, ${KALAM}`,
+    weight: display === greatVibes ? 400 : 700,
+  };
+}
+
 /** Unknown templates get no custom fonts, so `next/og` uses its built-in default. */
-export function getStoryFonts(templateId: string): StoryFontFamily[] {
+export function getStoryFonts(templateId: string, theme?: unknown): StoryFontFamily[] {
+  if (templateId === CUSTOM_TEMPLATE) {
+    const { display, body } = CUSTOM_FONTS[toSafeTheme(theme).font];
+    return [...new Set([display, body, kalam])];
+  }
   return STORY_FONTS[templateId] ?? [];
 }

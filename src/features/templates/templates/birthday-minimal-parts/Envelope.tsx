@@ -2,24 +2,52 @@
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
+export interface EnvelopeColors {
+  paper: [top: string, bottom: string];
+  flap: string;
+  edge: string;
+  seal: [light: string, dark: string];
+  sealRing: string;
+  sealIcon: string;
+}
+
+const BIRTHDAY_COLORS: EnvelopeColors = {
+  paper: ["#fffaf0", "#f6e9d3"],
+  flap: "#fbf0dc",
+  edge: "#e7d3b3",
+  seal: ["#fb7185", "#9f1239"],
+  sealRing: "#fda4af",
+  sealIcon: "#fecdd3",
+};
+
 interface EnvelopeProps {
   opening: boolean;
   onOpen: () => void;
+  label?: string;
+  colors?: EnvelopeColors;
+  /** Focus ring classes that show up on the card's background. */
+  ring?: string;
 }
 
 const FLAP = "M0 0H320L160 130Z";
 
 /** Paper-texture envelope with a tappable wax seal. Inline SVG only. */
-export function Envelope({ opening, onOpen }: EnvelopeProps): React.JSX.Element {
+export function Envelope({
+  opening,
+  onOpen,
+  label = "Open your birthday wish",
+  colors = BIRTHDAY_COLORS,
+  ring = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-400 focus-visible:ring-offset-2",
+}: EnvelopeProps): React.JSX.Element {
   const reduce = useReducedMotion();
   return (
     <button
       type="button"
       onClick={onOpen}
       disabled={opening}
-      aria-label="Open your birthday wish"
+      aria-label={label}
       aria-expanded={opening}
-      className="relative block w-full max-w-[320px] cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
+      className={`relative block w-full max-w-[320px] cursor-pointer rounded-md ${ring}`}
     >
       <motion.svg
         viewBox="-10 -10 340 250"
@@ -35,23 +63,23 @@ export function Envelope({ opening, onOpen }: EnvelopeProps): React.JSX.Element 
             <feComposite in2="SourceGraphic" operator="in" />
           </filter>
           <linearGradient id="bm-body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fffaf0" />
-            <stop offset="1" stopColor="#f6e9d3" />
+            <stop offset="0" stopColor={colors.paper[0]} />
+            <stop offset="1" stopColor={colors.paper[1]} />
           </linearGradient>
           <radialGradient id="bm-wax" cx="35%" cy="30%" r="80%">
-            <stop offset="0" stopColor="#fb7185" />
-            <stop offset="1" stopColor="#9f1239" />
+            <stop offset="0" stopColor={colors.seal[0]} />
+            <stop offset="1" stopColor={colors.seal[1]} />
           </radialGradient>
         </defs>
         <rect width="320" height="220" rx="6" fill="url(#bm-body)" />
         <rect width="320" height="220" rx="6" fill="#fff" filter="url(#bm-paper)" />
-        <path d="M0 220L130 105M320 220L190 105" stroke="#e7d3b3" strokeWidth="1.5" />
+        <path d="M0 220L130 105M320 220L190 105" stroke={colors.edge} strokeWidth="1.5" />
         <motion.g
           style={{ transformBox: "fill-box", transformOrigin: "50% 0%" }}
           animate={{ scaleY: opening && !reduce ? -1 : 1 }}
           transition={{ duration: 0.7, ease: "easeInOut" }}
         >
-          <path d={FLAP} fill="#fbf0dc" stroke="#e7d3b3" strokeWidth="1.5" />
+          <path d={FLAP} fill={colors.flap} stroke={colors.edge} strokeWidth="1.5" />
           <path d={FLAP} fill="#fff" filter="url(#bm-paper)" />
         </motion.g>
         <motion.g
@@ -68,10 +96,17 @@ export function Envelope({ opening, onOpen }: EnvelopeProps): React.JSX.Element 
           }
         >
           <circle cx="160" cy="128" r="26" fill="url(#bm-wax)" />
-          <circle cx="160" cy="128" r="19" fill="none" stroke="#fda4af" strokeOpacity="0.55" />
+          <circle
+            cx="160"
+            cy="128"
+            r="19"
+            fill="none"
+            stroke={colors.sealRing}
+            strokeOpacity="0.55"
+          />
           <path
             d="M160 140c-9-7-12-11-12-16a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 5-3 9-12 16Z"
-            fill="#fecdd3"
+            fill={colors.sealIcon}
             fillOpacity="0.85"
           />
         </motion.g>

@@ -3,6 +3,7 @@
 import React from "react";
 import { Button } from "@/components/ui";
 import { AccountMenu } from "./AccountMenu";
+import { showsAdminLink } from "./session-state";
 import { useAuth } from "./use-auth";
 
 /** Desktop header: "Sign in" (links to the sign-in page) or the account menu. */
@@ -32,6 +33,11 @@ export function MenuAuth({ onDone }: { onDone: () => void }): React.ReactElement
         <p className="truncate text-[14px] text-[#4B4766]">
           Signed in as {user.name || user.email}
         </p>
+        {showsAdminLink(user) && (
+          <Button href="/admin" variant="secondary" fullWidth>
+            Admin
+          </Button>
+        )}
         <Button
           variant="secondary"
           fullWidth

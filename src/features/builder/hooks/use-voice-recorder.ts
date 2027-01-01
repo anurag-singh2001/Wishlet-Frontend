@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { uploadToCloudinary } from "@/lib/api";
 import { isUnauthorized, useSessionExpired } from "@/features/auth/use-session-expired";
+import { insights } from "@/lib/insights";
 import type { BuilderState } from "../types";
 
 export const VOICE_MAX_SECONDS = 60;
@@ -105,6 +106,7 @@ export function useVoiceRecorder(update: (updates: Partial<BuilderState>) => voi
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
+      insights.problem("mic_blocked");
       if (aliveRef.current) fail("denied");
       return;
     }

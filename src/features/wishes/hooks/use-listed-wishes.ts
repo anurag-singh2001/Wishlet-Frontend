@@ -40,6 +40,7 @@ export function useListedWishes(): { wishes: ListedWish[] | null; drop: (slug: s
       recipientName: s.recipientName ?? undefined,
       occasion: s.occasion,
       templateId: s.templateId,
+      theme: s.theme ?? localBySlug.get(s.slug)?.theme,
       createdAt: s.createdAt,
       expiresAt: s.expiresAt ?? undefined,
       summary: s,

@@ -3,29 +3,54 @@ import { Check } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { SceneCap } from "@/features/festivals/components/SceneCap";
 import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
-import { templatesFor } from "../lib/occasions";
+import { useActiveFestival } from "@/features/festivals/components/FestivalProvider";
+import { CUSTOM_OCCASION, type CustomTheme } from "@/features/templates/custom/theme";
+import { templatesFor, withCustomFirst } from "../lib/occasions";
 import type { ApiTemplate } from "../types";
+import { CustomOccasionCard } from "./CustomOccasionCard";
 
 interface StepOccasionProps {
   value: string;
   templates: ApiTemplate[];
   onSelect: (id: string) => void;
+  customTheme: CustomTheme;
+  customError?: string;
+  onCustomTheme: (theme: CustomTheme) => void;
 }
 
 export function StepOccasion({
   value,
   templates,
   onSelect,
+  customTheme,
+  customError,
+  onCustomTheme,
 }: StepOccasionProps): React.ReactElement {
   const { occasions } = useSiteConfig();
+  const festival = useActiveFestival();
   return (
     <div className="flex flex-col gap-4">
       <h1 className="font-display text-[30px] font-extrabold text-ink">
         What&apos;s the occasion?
       </h1>
       <div role="radiogroup" aria-label="Occasion" className="flex flex-col gap-4">
-        {occasions.map((o) => {
+        {withCustomFirst(occasions, festival?.id ?? null).map((o) => {
           const selected = value === o.id;
+          if (o.id === CUSTOM_OCCASION) {
+            return (
+              <CustomOccasionCard
+                key={o.id}
+                label={o.label}
+                tint={o.tint}
+                badge={o.badge}
+                selected={selected}
+                theme={customTheme}
+                error={customError}
+                onSelect={() => onSelect(o.id)}
+                onTheme={onCustomTheme}
+              />
+            );
+          }
           const count = templatesFor(templates, o.id).length;
           return (
             <button

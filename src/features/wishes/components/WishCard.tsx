@@ -5,7 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, Trash2 } from "lucide-react";
 import { Button, Card, useToast } from "@/components/ui";
 import { getWishStats } from "@/lib/api";
-import { publicUrl } from "@/lib/public-url";
+import { publicUrl, viaLink } from "@/lib/public-url";
+import { insights } from "@/lib/insights";
 import { removeWishToken } from "@/lib/wish-tokens";
 import type { ListedWish } from "../types";
 import { occasionLabel, OCCASIONS } from "@/features/builder/lib/occasions";
@@ -66,7 +67,10 @@ export function WishCard({
 
   const name = wish.recipientName || "";
   const tint = OCCASIONS.find((o) => o.id === wish.occasion)?.tint ?? "#EEF0FF";
-  const meta = [occasionLabel(wish.occasion), formatDate(wish.createdAt || data?.createdAt)]
+  const meta = [
+    wish.theme?.occasionName || occasionLabel(wish.occasion),
+    formatDate(wish.createdAt || data?.createdAt),
+  ]
     .filter(Boolean)
     .join(" · ");
   const opens = data?.viewCount;
@@ -76,8 +80,10 @@ export function WishCard({
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ url });
+        insights.shared("native");
       } else {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(viaLink(url, "copy"));
+        insights.shared("copy");
         toast("Link copied");
       }
     } catch {
@@ -92,6 +98,7 @@ export function WishCard({
         recipientName={name}
         occasion={wish.occasion}
         tint={tint}
+        theme={wish.theme}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1 self-stretch sm:w-full sm:flex-none">
         <strong className="truncate font-display text-[18px] text-ink">

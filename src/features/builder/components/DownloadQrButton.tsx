@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import QRCode from "qrcode";
 import { QrCode } from "lucide-react";
+import { insights } from "@/lib/insights";
 import { isNative } from "@/lib/native/share-native";
 
 interface DownloadQrButtonProps {
@@ -25,6 +26,7 @@ export function DownloadQrButton({
       if (isNative()) {
         const { shareFileNative } = await import("@/lib/native/share-native");
         await shareFileNative(dataUrl.split(",")[1] ?? "", `wishlet-${slug}-qr.png`);
+        insights.shared("qr");
         return;
       }
       const a = document.createElement("a");
@@ -33,6 +35,7 @@ export function DownloadQrButton({
       document.body.appendChild(a);
       a.click();
       a.remove();
+      insights.shared("qr");
     } catch {
       setError(true);
     }

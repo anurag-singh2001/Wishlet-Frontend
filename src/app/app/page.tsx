@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui";
 import { QuickStartOccasions } from "@/features/site-config/components/QuickStartOccasions";
 import { AppAccountRow } from "./AppAccountRow";
+import { AppAdminRow } from "./AppAdminRow";
 import { AppHeader } from "./AppHeader";
 import { AppRecentWishes } from "./AppRecentWishes";
 
@@ -23,7 +24,14 @@ export default function AppHomePage(): React.JSX.Element {
         <Button href="/build" variant="secondary" fullWidth>
           Make another
         </Button>
+        <AppAdminRow />
         <AppAccountRow />
+        <Link
+          href="/privacy"
+          className="inline-flex min-h-11 items-center self-center px-3 text-sm text-muted underline"
+        >
+          Privacy
+        </Link>
       </div>
     </main>
   );

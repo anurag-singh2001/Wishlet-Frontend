@@ -1,3 +1,4 @@
+import type { CustomTheme } from "@/features/templates/custom/theme";
 import { API_URL, type ReactionId } from "./api";
 import { authHeaders, type AuthSession, type AuthUser } from "./auth-token";
 
@@ -16,6 +17,8 @@ export interface OwnedWishSummary {
   viewCount: number;
   reactions: Record<ReactionId, number>;
   reactionsEnabled: boolean;
+  /** "Make your own" wishes only. */
+  theme?: CustomTheme;
 }
 
 async function failure(res: Response): Promise<Error> {
@@ -35,8 +38,10 @@ export async function signInWithGoogle(credential: string): Promise<AuthSession>
 }
 
 /** Throws Error("UNAUTHORIZED") when the session is missing or expired. */
-export async function getMe(): Promise<AuthUser> {
-  const res = await fetch(`${API_URL}/api/v1/me`, { headers: authHeaders() });
+export async function getMe(token: string): Promise<AuthUser> {
+  const res = await fetch(`${API_URL}/api/v1/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   if (!res.ok) throw await failure(res);
   const body = (await res.json()) as { user: AuthUser; isAdmin?: boolean };
   return { ...body.user, isAdmin: body.isAdmin === true };

@@ -3,6 +3,7 @@
 import React from "react";
 import { Logo } from "@/components/ui";
 import { TemplateFrame } from "@/features/templates/components/TemplateFrame";
+import type { CustomTheme } from "@/features/templates/custom/theme";
 import { templateRegistry } from "@/features/templates/registry";
 
 interface WishThumbProps {
@@ -10,6 +11,7 @@ interface WishThumbProps {
   recipientName?: string;
   occasion?: string;
   tint: string;
+  theme?: CustomTheme;
 }
 
 /** Fixed-size, non-interactive live render of a wish's template (fallback: tinted logo tile). */
@@ -18,6 +20,7 @@ export function WishThumb({
   recipientName,
   occasion,
   tint,
+  theme,
 }: WishThumbProps): React.ReactElement {
   const canRender = Boolean(templateId && recipientName && templateRegistry[templateId]);
   return (
@@ -33,6 +36,7 @@ export function WishThumb({
           senderName="You"
           message="You make every day brighter."
           occasion={occasion ?? "birthday"}
+          theme={theme}
           width={96}
           title="Wish preview"
         />
