@@ -57,6 +57,10 @@ export function useBuilderFlow(): BuilderFlow {
     onLeaveDetails: maker.detailsBack,
   });
   const { step, restart } = history;
+  const { designRestored } = maker;
+  useEffect(() => {
+    if (restored && step === 3) designRestored();
+  }, [restored, step, designRestored]);
   const uploads = useUploads(update, state.voice, step === 3 && !created);
   useDraft({ state, step, owner, link: occasionParam, touched, restored, enabled: !created });
 

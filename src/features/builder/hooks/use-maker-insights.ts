@@ -9,6 +9,8 @@ const NOT_TYPING = ["file", "checkbox", "radio", "range", "date"];
 
 interface MakerInsights {
   designChosen: () => void;
+  /** The details step is showing a draft that was brought back. */
+  designRestored: () => void;
   /** Any input in step 3; only the first one counts. */
   typed: (e: FormEvent) => void;
   /** Back from step 3, however it was asked for. */
@@ -21,6 +23,8 @@ interface MakerInsights {
 export function useMakerInsights(state: BuilderState): MakerInsights {
   const opened = useRef(false);
   const started = useRef(false);
+  /** Design counted for a restored draft, so picking the same one again is not counted. */
+  const restoredPick = useRef("");
   const { occasion, templateId } = state;
 
   useEffect(() => {
@@ -36,8 +40,20 @@ export function useMakerInsights(state: BuilderState): MakerInsights {
     [occasion, templateId],
   );
 
+  const pick = `${occasion}|${templateId}`;
+  const designRestored = useCallback((): void => {
+    if (!occasion || !templateId) return;
+    restoredPick.current ||= pick;
+    insights.designRestored({ occasion, templateId });
+  }, [occasion, templateId, pick]);
+
   return {
-    designChosen: () => track("design_chosen"),
+    designRestored,
+    designChosen: () => {
+      if (restoredPick.current === pick) return;
+      restoredPick.current = "";
+      track("design_chosen");
+    },
     typed: (e) => {
       const field = e.target as HTMLInputElement;
       if (started.current || NOT_TYPING.includes(field.type)) return;
@@ -55,6 +71,7 @@ export function useMakerInsights(state: BuilderState): MakerInsights {
     },
     reset: () => {
       started.current = false;
+      restoredPick.current = "";
     },
   };
 }

@@ -34,6 +34,8 @@ interface VisitRecord {
   visit: Visit;
   lastAt: number;
   wanted: boolean;
+  /** A design has been counted in this visit. */
+  designed: boolean;
 }
 
 export function createTracker(deps: TrackerDeps) {
@@ -85,7 +87,12 @@ export function createTracker(deps: TrackerDeps) {
       const raw = JSON.parse(session.get(VISIT_KEY) ?? "null") as VisitRecord | null;
       const visit = cleanVisit(raw?.visit);
       return raw && visit
-        ? { visit, lastAt: Number(raw.lastAt), wanted: raw.wanted === true }
+        ? {
+            visit,
+            lastAt: Number(raw.lastAt),
+            wanted: raw.wanted === true,
+            designed: raw.designed === true,
+          }
         : null;
     } catch {
       return null;
@@ -124,7 +131,7 @@ export function createTracker(deps: TrackerDeps) {
       slug: slugFor(page.pathname),
     });
     if (!visit) return null;
-    const record = { visit, lastAt: now, wanted: false };
+    const record = { visit, lastAt: now, wanted: false, designed: false };
     save(record);
     push(visit, null);
     return record;
@@ -134,6 +141,10 @@ export function createTracker(deps: TrackerDeps) {
     const at = new Date(deps.now()).toISOString();
     const event = cleanEvent({ id: uuid(), name, at, props });
     if (!event) return;
+    if (name === "design_chosen") {
+      record.designed = true;
+      save(record);
+    }
     push(record.visit, event);
     if (queue.length >= MAX_EVENTS) flush();
   }
@@ -195,6 +206,11 @@ export function createTracker(deps: TrackerDeps) {
       record.wanted = true;
       save(record);
       add(record, "maker_wanted", {});
+    },
+    /** The design of a draft brought back at the details step; not if one is already counted. */
+    designRestored(props: Props): void {
+      const record = current();
+      if (record && !record.designed) add(record, "design_chosen", props);
     },
     /** This is an admin's browser: never count it again. Signing out does not undo this. */
     optOut(): void {
