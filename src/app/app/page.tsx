@@ -26,6 +26,12 @@ export default function AppHomePage(): React.JSX.Element {
         </Button>
         <AppAdminRow />
         <AppAccountRow />
+        <Link
+          href="/privacy"
+          className="inline-flex min-h-11 items-center self-center px-3 text-sm text-muted underline"
+        >
+          Privacy
+        </Link>
       </div>
     </main>
   );

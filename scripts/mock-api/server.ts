@@ -3,6 +3,7 @@ import { connect, type AddressInfo } from "node:net";
 import { HttpError, send, type Route } from "./http";
 import { accountRoutes } from "./routes/account";
 import { adminRoutes } from "./routes/admin";
+import { eventRoutes } from "./routes/events";
 import { publicRoutes } from "./routes/public";
 import { uploadRoutes } from "./routes/uploads";
 import { wishRoutes } from "./routes/wishes";
@@ -14,6 +15,7 @@ const ROUTES: Route[] = [
   ...wishRoutes,
   ...uploadRoutes,
   ...adminRoutes,
+  ...eventRoutes,
 ];
 
 function handler(state: MockState): RequestListener {

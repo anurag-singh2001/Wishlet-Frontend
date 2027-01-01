@@ -6,6 +6,7 @@ import { FESTIVALS, OCCASIONS, TEMPLATES, type FestivalId } from "./catalog";
 import { seedWishes } from "./seed";
 
 export const MOCK_TOKEN = "mock-token";
+export const MOCK_EVENTS_KEY = "mock-events-key";
 export const MOCK_USER = {
   id: "mock-user",
   name: "Mock User",
@@ -37,6 +38,8 @@ export interface MockState {
   blocked: Set<string>;
   /** Whether the mock user is an admin. */
   admin: boolean;
+  /** Counting payloads received, oldest first. */
+  events: unknown[];
 }
 
 const DAY_MS = 86_400_000;
@@ -87,5 +90,6 @@ export function createState(): MockState {
     uploads: new Map(),
     blocked: new Set(),
     admin: true,
+    events: [],
   };
 }

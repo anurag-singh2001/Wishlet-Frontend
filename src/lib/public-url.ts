@@ -1,3 +1,5 @@
+import type { Via } from "./insights/contract";
+
 const PUBLIC_ORIGIN = "https://wishlet.co.in";
 
 // Other addresses of the live site. The Android app runs on the Vercel one.
@@ -11,4 +13,9 @@ export function publicUrl(pathOrUrl: string): string {
   const url = new URL(pathOrUrl, window.location.origin);
   if (!ALIASES.has(url.hostname)) return url.href;
   return `${PUBLIC_ORIGIN}${url.pathname}${url.search}${url.hash}`;
+}
+
+/** Marks how a wish link was shared. Add it before `?to=`, which stays as it was. */
+export function viaLink(url: string, via: Via): string {
+  return `${url}${url.includes("?") ? "&" : "?"}via=${via}`;
 }

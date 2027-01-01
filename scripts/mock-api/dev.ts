@@ -2,6 +2,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { startFromEnv } from "./env";
+import { MOCK_EVENTS_KEY } from "./state";
 
 async function main(): Promise<void> {
   // Throws when the port is taken, before Next starts.
@@ -16,6 +17,8 @@ async function main(): Promise<void> {
       NEXT_PUBLIC_API_URL: `http://localhost:${mock.port}`,
       NEXT_PUBLIC_APP_URL: `http://localhost:${port}`,
       NEXT_PUBLIC_GA_MEASUREMENT_ID: "",
+      EVENTS_KEY: MOCK_EVENTS_KEY,
+      NEXT_PUBLIC_INSIGHTS_LOCAL: "1",
     },
   });
   const stop = (): void => {

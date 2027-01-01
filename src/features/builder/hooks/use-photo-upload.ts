@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getUploadSignature, uploadImageFallback } from "@/lib/api";
 import { isUnauthorized, useSessionExpired } from "@/features/auth/use-session-expired";
+import { insights } from "@/lib/insights";
 import { compressImage } from "../lib/compress-image";
 import type { BuilderState } from "../types";
 
@@ -66,6 +67,7 @@ export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => 
         onExpired();
         return;
       }
+      insights.problem("photo_upload");
       setUploadError(
         err instanceof Error ? err.message : "Network error uploading file. Please try again.",
       );

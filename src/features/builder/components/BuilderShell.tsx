@@ -11,6 +11,7 @@ import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
 import { CUSTOM_OCCASION } from "@/features/templates/custom/theme";
 import { useCustomWish } from "../hooks/use-custom-wish";
 import { useGenerateWish } from "../hooks/use-generate-wish";
+import { useMakerInsights } from "../hooks/use-maker-insights";
 import { DEFAULT_GROUP_LABEL } from "./AudienceField";
 import { DEFAULT_TEMPLATES, templatesFor } from "../lib/occasions";
 import { validateDetails } from "../lib/validation";
@@ -86,6 +87,8 @@ export function BuilderShell(): React.ReactElement {
 
   const { generate, isPending, error: generationError } = useGenerateWish(setCreated);
 
+  const maker = useMakerInsights(state, step === 3 && !created);
+
   const update = useCallback((updates: Partial<BuilderState>): void => {
     setState((prev) => ({ ...prev, ...updates }));
   }, []);
@@ -125,10 +128,12 @@ export function BuilderShell(): React.ReactElement {
     if (step === 2) {
       if (!state.templateId) return setStepError("Pick a design to continue");
       if (!custom.check("title")) return;
+      maker.designChosen();
       return setStep(3);
     }
     setAttempted(true);
     if (Object.keys(validateDetails(state)).length > 0) return;
+    maker.wordsDone();
     generate(state);
   };
 
@@ -137,6 +142,7 @@ export function BuilderShell(): React.ReactElement {
     setStep(1);
     setAttempted(false);
     setCreated(null);
+    maker.reset();
   };
 
   if (created) {
@@ -158,7 +164,10 @@ export function BuilderShell(): React.ReactElement {
         <AnnouncementBanner />
         <BuilderHeader
           step={step}
-          onBack={() => setStep((s) => (s > 1 ? ((s - 1) as BuilderStep) : s))}
+          onBack={() => {
+            if (step === 3) maker.detailsBack();
+            setStep((s) => (s > 1 ? ((s - 1) as BuilderStep) : s));
+          }}
           onPreview={() => setPreviewOpen(true)}
         />
         <main
@@ -193,12 +202,14 @@ export function BuilderShell(): React.ReactElement {
               onSelect={(templateId) => update({ templateId })}
             />
           ) : (
-            <StepDetails
-              state={state}
-              errors={errors}
-              update={update}
-              onUploadingChange={setUploading}
-            />
+            <div onInput={maker.typed}>
+              <StepDetails
+                state={state}
+                errors={errors}
+                update={update}
+                onUploadingChange={setUploading}
+              />
+            </div>
           )}
         </main>
         <footer className="safe-bottom border-t border-hairline bg-surface px-5 pb-6 pt-4">

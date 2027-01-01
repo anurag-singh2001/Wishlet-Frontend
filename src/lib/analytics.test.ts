@@ -24,3 +24,8 @@ test("a wish never reports its link, title or names, and neither does the page a
   assert.equal(next.page_referrer, `${ORIGIN}/w/[wish]`);
   assert.doesNotMatch(JSON.stringify(next), secret);
 });
+
+test("a shared link's ?via= and ?to= never reach analytics", () => {
+  const wish = pageFields("/w/abc-1a2b3c4d", "?via=whatsapp&to=Priya", ORIGIN, "");
+  assert.doesNotMatch(JSON.stringify(wish), /via|Priya|abc-1a2b/);
+});

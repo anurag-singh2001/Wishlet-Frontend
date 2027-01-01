@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { trackWishShared } from "@/lib/analytics";
-import { publicUrl } from "@/lib/public-url";
+import { publicUrl, viaLink } from "@/lib/public-url";
+import { insights } from "@/lib/insights";
 import {
   canRenderStoryVideo,
   getShareTarget,
@@ -91,7 +92,7 @@ export function InstagramShareButton({
   const handleClick = async (): Promise<void> => {
     setError("");
     if (getShareTarget() === "desktop") {
-      setPanelUrl(publicUrl(`/w/${slug}`));
+      setPanelUrl(viaLink(publicUrl(`/w/${slug}`), "story"));
       return;
     }
     if (videoOk && !videoReady) {
@@ -101,8 +102,9 @@ export function InstagramShareButton({
     }
     setBusy(true);
     try {
-      await shareToInstagramStory(slug);
+      const shared = await shareToInstagramStory(slug);
       trackWishShared("instagram_story");
+      if (shared) insights.shared("story");
     } catch (err) {
       setError(
         err instanceof ShareNeedsRetryError

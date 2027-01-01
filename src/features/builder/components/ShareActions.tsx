@@ -5,7 +5,8 @@ import { Copy, MessageCircle, Share } from "lucide-react";
 import { Button, useToast } from "@/components/ui";
 import { isNative } from "@/lib/native/share-native";
 import { trackWishShared } from "@/lib/analytics";
-import { publicUrl } from "@/lib/public-url";
+import { publicUrl, viaLink } from "@/lib/public-url";
+import { insights } from "@/lib/insights";
 import { InstagramShareButton } from "@/features/viewer/components/InstagramShareButton";
 import { DownloadQrButton } from "./DownloadQrButton";
 
@@ -39,13 +40,14 @@ export function ShareActions({
     ? `${senderName} made something special for you ❤️`
     : "Someone made something special for you ❤️";
   const absoluteUrl = publicUrl(url);
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${absoluteUrl}`)}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${viaLink(absoluteUrl, "whatsapp")}`)}`;
   const who = recipientName.trim() || "them";
 
   const handleCopy = async (): Promise<void> => {
     try {
-      await navigator.clipboard.writeText(absoluteUrl);
+      await navigator.clipboard.writeText(viaLink(absoluteUrl, "copy"));
       trackWishShared("copy_link");
+      insights.shared("copy");
       toast("Link copied");
     } catch {
       toast("Couldn't copy. Copy it from the address bar instead.");
@@ -58,9 +60,10 @@ export function ShareActions({
       if (isNative()) {
         const { shareTextNative } = await import("@/lib/native/share-native");
         await shareTextNative({ text: shareText, url: absoluteUrl });
-        return;
+      } else {
+        await navigator.share({ text: shareText, url: absoluteUrl });
       }
-      await navigator.share({ text: shareText, url: absoluteUrl });
+      insights.shared("native");
     } catch {
       // user closed the share sheet
     }
@@ -78,7 +81,10 @@ export function ShareActions({
           href={whatsappUrl}
           target="_blank"
           rel="noreferrer"
-          onClick={() => trackWishShared("whatsapp")}
+          onClick={() => {
+            trackWishShared("whatsapp");
+            insights.shared("whatsapp");
+          }}
           className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-control bg-brand px-8 text-base font-bold text-white hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         >
           <MessageCircle size={20} aria-hidden="true" />
@@ -97,7 +103,7 @@ export function ShareActions({
           <Copy size={22} aria-hidden="true" />
           Copy link
         </button>
-        <DownloadQrButton url={absoluteUrl} slug={slug} className={TILE} />
+        <DownloadQrButton url={viaLink(absoluteUrl, "qr")} slug={slug} className={TILE} />
       </div>
     </div>
   );
