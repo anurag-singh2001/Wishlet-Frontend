@@ -1,9 +1,7 @@
 import React from "react";
 import { Field, Input } from "@/components/ui";
+import { DEFAULT_GROUP_LABEL, GROUP_LABELS } from "../lib/group-label";
 import type { BuilderState } from "../types";
-
-const GROUP_LABELS = ["Everyone", "Friends & Family", "Team"];
-export const DEFAULT_GROUP_LABEL = GROUP_LABELS[1];
 
 interface AudienceFieldProps {
   state: BuilderState;

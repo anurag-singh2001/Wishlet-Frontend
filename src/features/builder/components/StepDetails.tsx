@@ -1,8 +1,7 @@
 import React from "react";
 import { Field, Input, Textarea } from "@/components/ui";
-import { usePhotoUpload } from "../hooks/use-photo-upload";
 import { MESSAGE_MAX, type DetailErrors } from "../lib/validation";
-import { useVoiceRecorder } from "../hooks/use-voice-recorder";
+import type { Uploads } from "../hooks/use-uploads";
 import { AudienceField } from "./AudienceField";
 import { MessageSuggestions } from "./MessageSuggestions";
 import { PhotoField } from "./PhotoField";
@@ -14,19 +13,17 @@ interface StepDetailsProps {
   state: BuilderState;
   errors: DetailErrors;
   update: (updates: Partial<BuilderState>) => void;
-  onUploadingChange: (uploading: boolean) => void;
+  /** Held above this step, so an upload carries on if the step is left. */
+  uploads: Uploads;
 }
 
 export function StepDetails({
   state,
   errors,
   update,
-  onUploadingChange,
+  uploads,
 }: StepDetailsProps): React.ReactElement {
-  const { isUploading, uploadError, handleUpload, removePhoto } = usePhotoUpload(update);
-  const voice = useVoiceRecorder(update);
-  const busy = isUploading || voice.busy;
-  React.useEffect(() => onUploadingChange(busy), [busy, onUploadingChange]);
+  const { isUploading, uploadError, handleUpload, removePhoto } = uploads.photo;
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -69,7 +66,7 @@ export function StepDetails({
         onUpload={handleUpload}
         onRemove={removePhoto}
       />
-      <VoiceField recorder={voice} />
+      <VoiceField recorder={uploads.voice} />
       <ReactionsToggle
         enabled={state.reactionsEnabled ?? true}
         onChange={(reactionsEnabled) => update({ reactionsEnabled })}

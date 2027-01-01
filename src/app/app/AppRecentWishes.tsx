@@ -1,30 +1,17 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Badge, Skeleton } from "@/components/ui";
+import { Badge, Button, Skeleton } from "@/components/ui";
 import { occasionLabel } from "@/features/builder/lib/occasions";
 import { getWishStats } from "@/lib/api";
-import { removeWishToken, listOwnedWishes, type OwnedWish } from "@/lib/wish-tokens";
-import { timeLeft } from "@/lib/expiry";
+import { removeWishToken } from "@/lib/wish-tokens";
+import { useNow } from "@/lib/expiry";
 import { ExpiryChip } from "@/features/wishes/components/ExpiryChip";
-
-function readLatest(): string {
-  try {
-    const all = listOwnedWishes().filter((w) => {
-      if (!timeLeft(w.expiresAt).expired) return true;
-      removeWishToken(w.slug);
-      return false;
-    });
-    const sorted = [...all].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
-    return JSON.stringify(sorted.slice(0, 3));
-  } catch {
-    return "[]";
-  }
-}
-
-const subscribe = (): (() => void) => () => undefined;
+import { useListedWishes } from "@/features/wishes/hooks/use-listed-wishes";
+import { newestOpen } from "@/features/wishes/lib/newest";
+import type { ListedWish } from "@/features/wishes/types";
 
 function formatDate(iso?: string): string {
   if (!iso) return "";
@@ -40,18 +27,27 @@ function label(occasion?: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function Row({ wish }: { wish: OwnedWish }): React.JSX.Element {
-  const { data, isError, error } = useQuery({
+function Row({
+  wish,
+  onGone,
+}: {
+  wish: ListedWish;
+  onGone: (slug: string) => void;
+}): React.JSX.Element {
+  const stats = useQuery({
     queryKey: ["wish-stats", wish.slug],
     queryFn: () => getWishStats(wish.slug, wish.token),
+    enabled: !wish.summary,
     staleTime: 60_000,
     retry: false,
   });
-  const gone = isError && ["NOT_FOUND", "EXPIRED"].includes(error.message);
+  const data = wish.summary ?? stats.data;
+  const gone = stats.isError && ["FORBIDDEN", "NOT_FOUND", "EXPIRED"].includes(stats.error.message);
   useEffect(() => {
-    if (gone) removeWishToken(wish.slug);
-  }, [gone, wish.slug]);
-  if (gone) return <></>;
+    if (!gone) return;
+    removeWishToken(wish.slug);
+    onGone(wish.slug);
+  }, [gone, wish.slug, onGone]);
   const meta = [
     wish.theme?.occasionName || occasionLabel(wish.occasion) || label(wish.occasion),
     formatDate(wish.createdAt),
@@ -76,28 +72,52 @@ function Row({ wish }: { wish: OwnedWish }): React.JSX.Element {
           {data.viewCount} {data.viewCount === 1 ? "view" : "views"}
         </Badge>
       ) : (
-        <Skeleton className="h-7 w-16 rounded-full" />
+        !stats.isError && <Skeleton className="h-7 w-16 rounded-full" />
       )}
     </Link>
   );
 }
 
 export function AppRecentWishes(): React.JSX.Element {
-  const raw = useSyncExternalStore(subscribe, readLatest, () => "[]");
-  const wishes = JSON.parse(raw) as OwnedWish[];
-  if (wishes.length === 0) {
+  const { wishes, drop, failed, retry } = useListedWishes();
+  const now = useNow();
+  if (wishes === null || now === null) {
     return (
-      <div className="rounded-[20px] border border-dashed border-hairline bg-surface p-6 text-center">
-        <p className="font-bold">No wishes yet</p>
-        <p className="mt-1 text-sm text-muted">Make your first one and it will show up here.</p>
+      <div role="status" aria-label="Loading your wishes" className="flex flex-col gap-3">
+        <Skeleton className="h-[84px] w-full rounded-[20px]" />
+        <Skeleton className="h-[84px] w-full rounded-[20px]" />
       </div>
     );
   }
+  const newest = newestOpen(wishes, 3, now);
   return (
     <div className="flex flex-col gap-3">
-      {wishes.map((w) => (
-        <Row key={w.slug} wish={w} />
+      {failed && (
+        <div
+          role="alert"
+          className="rounded-[20px] border border-hairline bg-surface p-4 text-center"
+        >
+          <p className="font-bold">We couldn&apos;t load your wishes</p>
+          <p className="mb-3 mt-1 text-sm text-muted">Check your connection and try again.</p>
+          <Button variant="secondary" fullWidth onClick={retry}>
+            Try again
+          </Button>
+        </div>
+      )}
+      {newest.map((w) => (
+        <Row key={w.slug} wish={w} onGone={drop} />
       ))}
+      {newest.length === 0 && !failed && (
+        <div className="rounded-[20px] border border-dashed border-hairline bg-surface p-6 text-center">
+          <p className="font-bold">No wishes yet</p>
+          <p className="mt-1 text-sm text-muted">Make your first one and it will show up here.</p>
+        </div>
+      )}
+      {newest.length > 0 && (
+        <Button href="/build" variant="secondary" fullWidth>
+          Make another
+        </Button>
+      )}
     </div>
   );
 }

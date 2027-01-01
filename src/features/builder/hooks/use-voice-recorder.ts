@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { uploadToCloudinary } from "@/lib/api";
 import { isUnauthorized, useSessionExpired } from "@/features/auth/use-session-expired";
 import { insights } from "@/lib/insights";
-import type { BuilderState } from "../types";
+import type { BuilderState, VoiceClip } from "../types";
 
 export const VOICE_MAX_SECONDS = 60;
 const MIN_SECONDS = 1;
@@ -34,21 +34,28 @@ function extFor(mime: string): string {
   return "webm";
 }
 
-export function useVoiceRecorder(update: (updates: Partial<BuilderState>) => void) {
-  const [status, setStatus] = useState<VoiceStatus>("idle");
+/** `saved`: a clip uploaded earlier (another visit to this step, or a draft). */
+export function useVoiceRecorder(
+  update: (updates: Partial<BuilderState>) => void,
+  saved?: VoiceClip,
+) {
+  const [status, setStatus] = useState<VoiceStatus>(saved ? "uploaded" : "idle");
   const onExpired = useSessionExpired();
   const [errorKind, setErrorKind] = useState<VoiceErrorKind | null>(null);
   const [elapsed, setElapsed] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [previewUrl, setPreviewUrl] = useState("");
+  const [duration, setDuration] = useState(saved?.duration ?? 0);
+  const [previewUrl, setPreviewUrl] = useState(saved?.url ?? "");
   const supported = useSyncExternalStore(subscribeNoop, isSupported, () => true);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const blobRef = useRef<{ blob: Blob; ext: string; seconds: number } | null>(null);
-  const urlRef = useRef("");
+  const urlRef = useRef(saved?.url ?? "");
   const aliveRef = useRef(true);
+  /** Raised when what is being recorded or uploaded is no longer wanted. */
+  const runRef = useRef(0);
+  const requestingRef = useRef(false);
 
   useEffect(() => {
     aliveRef.current = true;
@@ -77,9 +84,10 @@ export function useVoiceRecorder(update: (updates: Partial<BuilderState>) => voi
     if (!rec) return;
     setErrorKind(null);
     setStatus("uploading");
+    const mine = runRef.current;
     try {
       const res = await uploadToCloudinary(rec.blob, "audio", `voice.${rec.ext}`);
-      if (!aliveRef.current) return;
+      if (!aliveRef.current || mine !== runRef.current) return;
       if (!res) return fail("upload");
       const secs = Math.min(
         VOICE_MAX_SECONDS,
@@ -89,6 +97,7 @@ export function useVoiceRecorder(update: (updates: Partial<BuilderState>) => voi
       update({ voice: { url: res.url, publicId: res.publicId, duration: secs } });
       setStatus("uploaded");
     } catch (err) {
+      if (mine !== runRef.current) return;
       if (isUnauthorized(err)) onExpired();
       else if (aliveRef.current) fail("upload");
     }
@@ -102,15 +111,19 @@ export function useVoiceRecorder(update: (updates: Partial<BuilderState>) => voi
     if (!isSupported()) return fail("unsupported");
     setErrorKind(null);
     setStatus("requesting");
+    requestingRef.current = true;
+    const mine = runRef.current;
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       insights.problem("mic_blocked");
-      if (aliveRef.current) fail("denied");
+      requestingRef.current = false;
+      if (aliveRef.current && mine === runRef.current) fail("denied");
       return;
     }
-    if (!aliveRef.current) {
+    requestingRef.current = false;
+    if (!aliveRef.current || mine !== runRef.current) {
       stream.getTracks().forEach((t) => t.stop());
       return;
     }
@@ -126,7 +139,7 @@ export function useVoiceRecorder(update: (updates: Partial<BuilderState>) => voi
     recorder.onstop = () => {
       if (timerRef.current) clearInterval(timerRef.current);
       stream.getTracks().forEach((t) => t.stop());
-      if (!aliveRef.current) return;
+      if (!aliveRef.current || mine !== runRef.current) return;
       const seconds = Math.min(VOICE_MAX_SECONDS, (Date.now() - startedAt) / 1000);
       if (seconds < MIN_SECONDS || chunks.length === 0) return fail("too-short");
       const type = recorder.mimeType || mime || "audio/webm";
@@ -156,6 +169,28 @@ export function useVoiceRecorder(update: (updates: Partial<BuilderState>) => voi
     update({ voice: undefined });
   }, [update]);
 
+  /** The form was emptied. Unlike `remove`, nothing is written back to it. */
+  const forget = useCallback((): void => {
+    runRef.current += 1;
+    requestingRef.current = false;
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    blobRef.current = null;
+    setPreview("");
+    setDuration(0);
+    setErrorKind(null);
+    setStatus("idle");
+  }, []);
+
+  /** The step was left: keep what is recorded so far, and never record out of sight. */
+  const hasSaved = Boolean(saved);
+  const leave = useCallback((): void => {
+    if (recorderRef.current?.state === "recording") return stop();
+    if (!requestingRef.current) return;
+    requestingRef.current = false;
+    runRef.current += 1;
+    setStatus(hasSaved ? "uploaded" : "idle");
+  }, [stop, hasSaved]);
+
   const busy = status === "requesting" || status === "recording" || status === "uploading";
 
   return {
@@ -169,6 +204,8 @@ export function useVoiceRecorder(update: (updates: Partial<BuilderState>) => voi
     stop,
     retry: upload,
     remove,
+    forget,
+    leave,
   };
 }
 

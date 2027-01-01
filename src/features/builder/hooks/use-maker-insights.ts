@@ -10,14 +10,14 @@ interface MakerInsights {
   designChosen: () => void;
   /** Any input in step 3; only the first one counts. */
   typed: (e: FormEvent) => void;
-  /** Back in step 3. */
+  /** Back from step 3, however it was asked for. */
   detailsBack: () => void;
   wordsDone: () => void;
   reset: () => void;
 }
 
 /** The steps of the maker. Only ids and flags are sent, never anything typed. */
-export function useMakerInsights(state: BuilderState, onStepThree: boolean): MakerInsights {
+export function useMakerInsights(state: BuilderState): MakerInsights {
   const opened = useRef(false);
   const started = useRef(false);
   const { occasion, templateId } = state;
@@ -34,14 +34,6 @@ export function useMakerInsights(state: BuilderState, onStepThree: boolean): Mak
     },
     [occasion, templateId],
   );
-
-  // The phone's own back leaves `/build`; the on-screen arrow is handled by the caller.
-  useEffect(() => {
-    if (!onStepThree) return;
-    const back = (): void => track("details_back");
-    window.addEventListener("popstate", back);
-    return () => window.removeEventListener("popstate", back);
-  }, [onStepThree, track]);
 
   return {
     designChosen: () => track("design_chosen"),
