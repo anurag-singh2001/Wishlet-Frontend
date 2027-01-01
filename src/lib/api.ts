@@ -1,6 +1,7 @@
 import { wishTheme } from "@/features/builder/lib/custom-wish";
 import type { ApiTemplate, BuilderState } from "@/features/builder/types";
 import { authHeaders } from "./auth-token";
+import { insights } from "./insights";
 
 /** Single source of the backend base URL (also the one point for the Capacitor app). */
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001").replace(
@@ -91,6 +92,7 @@ export async function createWish(payload: BuilderState): Promise<CreatedWish> {
     body: JSON.stringify({
       templateId: payload.templateId,
       occasion: payload.occasion,
+      visitId: insights.visitId(),
       content: {
         recipientName: payload.recipientName,
         audience: payload.audience ?? "one",
@@ -125,7 +127,14 @@ export async function getWish(slug: string, init?: RequestInit): Promise<ApiWish
 
 /** Records one view; callers should treat failures as non-fatal. */
 export async function recordWishView(slug: string): Promise<{ viewCount: number }> {
-  const res = await fetch(`${API_URL}/api/v1/wishes/${slug}/view`, { method: "POST" });
+  const visitId = insights.visitId();
+  const res = await fetch(`${API_URL}/api/v1/wishes/${slug}/view`, {
+    method: "POST",
+    ...(visitId && {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitId }),
+    }),
+  });
   if (!res.ok) throw new Error("API_ERROR");
   return res.json() as Promise<{ viewCount: number }>;
 }
@@ -209,7 +218,7 @@ export async function reactToWish(
   const res = await fetch(`${API_URL}/api/v1/wishes/${slug}/reactions`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ reaction, voterId }),
+    body: JSON.stringify({ reaction, voterId, visitId: insights.visitId() }),
   });
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { error?: string };

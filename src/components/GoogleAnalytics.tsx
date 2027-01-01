@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
-import { GA_MEASUREMENT_ID, isAnalyticsEnabled, trackPageView } from "@/lib/analytics";
+import { GA_MEASUREMENT_ID, isAnalyticsEnabled, pageFields, trackPageView } from "@/lib/analytics";
 
 /**
  * GoogleAnalytics — loads the gtag.js script and tracks page views
@@ -16,10 +16,18 @@ export function GoogleAnalytics() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  const reported = useRef<string | null>(null);
+
   useEffect(() => {
     if (!isAnalyticsEnabled() || pathname === "/preview") return;
     const query = searchParams?.toString();
-    trackPageView(pathname, query ? `?${query}` : "");
+    const url = query ? `${pathname}?${query}` : pathname;
+    if (reported.current === url) return;
+    const first = reported.current === null;
+    reported.current = url;
+    // The init script below reports the first page. Only remember here whether it was a wish.
+    if (first) pageFields(pathname, "", window.location.origin, "");
+    else trackPageView(pathname, query ? `?${query}` : "");
   }, [pathname, searchParams]);
 
   // Previews carry the unsent wish in their URL, so nothing loads there at all.

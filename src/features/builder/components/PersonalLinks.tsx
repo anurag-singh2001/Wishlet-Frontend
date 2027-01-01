@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import { Copy, MessageCircle } from "lucide-react";
 import { Input, useToast } from "@/components/ui";
 import { trackWishShared } from "@/lib/analytics";
-import { publicUrl } from "@/lib/public-url";
+import { publicUrl, viaLink } from "@/lib/public-url";
+import { insights } from "@/lib/insights";
 import { personalLink, personalName } from "@/features/viewer/lib/personal-name";
 
 interface PersonalLinksProps {
@@ -27,8 +28,9 @@ export function PersonalLinks({ url, senderName }: PersonalLinksProps): React.Re
   const copy = async (): Promise<void> => {
     if (!link) return;
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(personalLink(viaLink(absolute, "copy"), clean ?? ""));
       trackWishShared("copy_link");
+      insights.shared("copy");
       toast(`Link for ${clean} copied`);
       setName("");
     } catch {
@@ -61,11 +63,19 @@ export function PersonalLinks({ url, senderName }: PersonalLinksProps): React.Re
           Copy link
         </button>
         <a
-          href={link ? `https://wa.me/?text=${encodeURIComponent(`${text}\n${link}`)}` : undefined}
+          href={
+            link
+              ? `https://wa.me/?text=${encodeURIComponent(`${text}\n${personalLink(viaLink(absolute, "whatsapp"), clean ?? "")}`)}`
+              : undefined
+          }
           target="_blank"
           rel="noreferrer"
           aria-disabled={!link}
-          onClick={() => link && trackWishShared("whatsapp")}
+          onClick={() => {
+            if (!link) return;
+            trackWishShared("whatsapp");
+            insights.shared("whatsapp");
+          }}
           className={`${BTN} ${link ? "" : "pointer-events-none opacity-50"}`}
         >
           <MessageCircle size={18} aria-hidden="true" />

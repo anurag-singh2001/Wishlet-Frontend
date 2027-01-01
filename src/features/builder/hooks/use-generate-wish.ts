@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { createWish } from "@/lib/api";
 import { saveWishToken } from "@/lib/wish-tokens";
 import { trackWishCreated } from "@/lib/analytics";
+import { insights } from "@/lib/insights";
 import { quickChoiceId, wishTheme } from "../lib/custom-wish";
 import type { BuilderState } from "../types";
 
@@ -53,6 +54,7 @@ export function useGenerateWish(onCreated: (created: Created) => void) {
         router.replace("/signin?next=%2Fbuild");
         return;
       }
+      insights.problem("create_failed");
       setError(err.message || "An error occurred while creating your Wishlet.");
     },
   });

@@ -40,6 +40,13 @@ localStorage.setItem(
 The Next server caches `/config` for 60 s, so server-rendered parts (branding, festival look)
 can lag behind a switch by a minute, plus one reload. Browser requests see it at once.
 
+## Counting
+
+`dev:mock` gives the site a dummy `EVENTS_KEY` and counts on localhost. The browser posts to the
+site's `/api/e`, which forwards to `POST /api/v1/events` here. See what arrived (newest last) at
+<http://localhost:4001/__mock/events>. A browser signed in as the mock admin sends nothing: open
+`/__mock?admin=0` first, and remove `wishlet:no-insights` from localStorage if it is already set.
+
 ## Keeping it in step
 
 `catalog.ts` is a copy of `backend/src/config/catalog.ts` (plus `custom`). Update both together.

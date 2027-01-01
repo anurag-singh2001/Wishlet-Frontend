@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useFestivalScene } from "@/features/festivals/components/FestivalProvider";
 import { DEFAULT_FEEDBACK_URL } from "@/features/site-config/lib/branding-defaults";
 import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
@@ -32,6 +33,9 @@ export function Footer(): React.JSX.Element {
           >
             Send feedback
           </a>
+          <Link href="/privacy" className={LINK}>
+            Privacy
+          </Link>
         </div>
         <span>
           &copy; {new Date().getFullYear()} {branding.appName}

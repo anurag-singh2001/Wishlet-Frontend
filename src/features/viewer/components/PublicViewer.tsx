@@ -7,6 +7,7 @@ import type { TemplateProps } from "@/features/templates/types";
 import { trackWishViewed } from "@/lib/analytics";
 
 import { getWish, recordWishView } from "@/lib/api";
+import { insights } from "@/lib/insights";
 import { listOwnedWishes } from "@/lib/wish-tokens";
 import { InstagramShareButton } from "./InstagramShareButton";
 import { useVoicePlayback } from "../hooks/use-voice-playback";
@@ -33,6 +34,14 @@ export function PublicViewer({ slug, toName }: PublicViewerProps) {
   const { voice, audioRef, audioProps } = useVoicePlayback(data?.content.voiceDuration);
   const cardRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+
+  const expired = error?.message === "EXPIRED";
+  const expiredCounted = useRef(false);
+  useEffect(() => {
+    if (!expired || expiredCounted.current) return;
+    expiredCounted.current = true;
+    insights.problem("opened_expired");
+  }, [expired]);
 
   useEffect(() => {
     if (data) {
