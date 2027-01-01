@@ -97,7 +97,7 @@ export function PhoneDemo(): React.JSX.Element {
             aria-label={`Show ${d.label} example`}
             aria-current={i === current}
             onClick={() => setIndex(i)}
-            className="flex h-8 w-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <span
               className={`h-2 rounded-full transition-all ${

@@ -25,8 +25,9 @@ export function useReactionsSetting(
     setBusy(true);
     try {
       const res = await updateWishSettings(slug, token, { reactionsEnabled: next });
-      setEnabled(res.reactionsEnabled);
-      toast(res.reactionsEnabled ? "Reactions turned on" : "Reactions turned off");
+      const saved = res.reactionsEnabled ?? next;
+      setEnabled(saved);
+      toast(saved ? "Reactions turned on" : "Reactions turned off");
       onSaved?.();
     } catch {
       toast("Couldn't update reactions");

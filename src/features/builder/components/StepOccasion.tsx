@@ -2,6 +2,7 @@ import React from "react";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { SceneCap } from "@/features/festivals/components/SceneCap";
+import { LANDING_OCCASIONS } from "@/features/landing/lib/occasion-icons";
 import { useSiteConfig } from "@/features/site-config/hooks/use-site-config";
 import { useActiveFestival } from "@/features/festivals/components/FestivalProvider";
 import { CUSTOM_OCCASION, type CustomTheme } from "@/features/templates/custom/theme";
@@ -52,6 +53,7 @@ export function StepOccasion({
             );
           }
           const count = templatesFor(templates, o.id).length;
+          const art = LANDING_OCCASIONS.find((a) => a.id === o.id);
           return (
             <button
               key={o.id}
@@ -65,10 +67,23 @@ export function StepOccasion({
             >
               {selected && <SceneCap variant={1} height={20} snowOnly />}
               <span
-                className="h-11 w-11 flex-none rounded-xl"
+                className="flex h-11 w-11 flex-none items-center justify-center rounded-xl"
                 style={{ background: o.tint }}
                 aria-hidden="true"
-              />
+              >
+                {art && (
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke={art.stroke}
+                    strokeWidth="2"
+                  >
+                    {art.icon}
+                  </svg>
+                )}
+              </span>
               <span className="flex flex-col">
                 <strong className="flex items-center gap-2 text-[17px] text-ink">
                   {o.label}

@@ -50,6 +50,16 @@ export function saveWishToken(slug: string, token: string, meta: WishMeta = {}):
   writeAll({ ...readAll(), [slug]: { token, createdAt: new Date().toISOString(), ...meta } });
 }
 
+/** A wish saved on this device now ends at another time. */
+export function setWishExpiry(slug: string, expiresAt: string): void {
+  const map = readAll();
+  const entry = map[slug];
+  const token = tokenOf(entry);
+  if (!token) return;
+  map[slug] = typeof entry === "string" ? { token, expiresAt } : { ...entry, expiresAt };
+  writeAll(map);
+}
+
 export function getWishToken(slug: string): string | null {
   return tokenOf(readAll()[slug]);
 }

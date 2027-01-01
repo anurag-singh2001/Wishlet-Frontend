@@ -22,7 +22,7 @@ interface MyWishesListProps {
 export function MyWishesList({ limit, compact = false }: MyWishesListProps): React.ReactElement {
   const toast = useToast();
   const queryClient = useQueryClient();
-  const { wishes, drop } = useListedWishes();
+  const { wishes, drop, setExpiry } = useListedWishes();
   const [filter, setFilter] = useState("all");
   const [target, setTarget] = useState<ListedWish | null>(null);
 
@@ -50,7 +50,14 @@ export function MyWishesList({ limit, compact = false }: MyWishesListProps): Rea
       {showChips && <OccasionChips occasions={occasions} value={filter} onChange={setFilter} />}
       <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((w) => (
-          <WishCard key={w.slug} wish={w} compact={compact} onGone={drop} onMore={setTarget} />
+          <WishCard
+            key={w.slug}
+            wish={w}
+            compact={compact}
+            onGone={drop}
+            onMore={setTarget}
+            onExpiryChanged={setExpiry}
+          />
         ))}
       </ul>
       <DeleteWishSheet

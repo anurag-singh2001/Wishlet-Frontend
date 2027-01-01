@@ -1,19 +1,28 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPlayQueue } from "./play-queue";
-import { PREVIEW_PLAY, PREVIEW_READY, PREVIEW_THEME, readPreviewMessage } from "./preview-messages";
+import {
+  PREVIEW_CONTENT,
+  PREVIEW_DRAWN,
+  PREVIEW_PLAY,
+  PREVIEW_READY,
+  readPreviewMessage,
+  type PreviewContent,
+} from "./preview-messages";
 
 interface PreviewLinkOptions {
   frameRef: RefObject<HTMLIFrameElement | null>;
   src: string;
-  /** The look as JSON, or empty. */
-  theme: string;
+  /** The words and look, as the JSON of a `PreviewContent`. */
+  content: string;
   playId?: number;
   visibleHeight: () => number | undefined;
+  /** The page at `src` has put its card on the screen. */
+  onDrawn: (src: string) => void;
 }
 
-/** Sends new looks and play requests to the preview page. */
+/** Sends the words, the look and play requests to the preview page. */
 export function usePreviewLink(options: PreviewLinkOptions): void {
-  const { frameRef, src, theme, playId } = options;
+  const { frameRef, src, content, playId } = options;
   const latest = useRef(options);
   const seenPlay = useRef(playId);
   const [queue] = useState(createPlayQueue);
@@ -26,12 +35,12 @@ export function usePreviewLink(options: PreviewLinkOptions): void {
 
   useEffect(() => {
     const send = (): void => {
-      if (!theme) return;
-      const message = { type: PREVIEW_THEME, theme: JSON.parse(theme) as unknown };
+      const message = { type: PREVIEW_CONTENT, content: JSON.parse(content) as PreviewContent };
       frameRef.current?.contentWindow?.postMessage(message, window.location.origin);
     };
     const onMessage = (event: MessageEvent<unknown>): void => {
       const message = readPreviewMessage(event, frameRef.current?.contentWindow);
+      if (message?.type === PREVIEW_DRAWN) return latest.current.onDrawn(latest.current.src);
       if (message?.type !== PREVIEW_READY) return;
       send();
       queue.ready();
@@ -39,7 +48,7 @@ export function usePreviewLink(options: PreviewLinkOptions): void {
     send();
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [theme, frameRef, queue]);
+  }, [content, frameRef, queue]);
 
   // A frame opened after a request does not replay it.
   useEffect(() => {
@@ -49,7 +58,7 @@ export function usePreviewLink(options: PreviewLinkOptions): void {
       const now = latest.current;
       const message = {
         type: PREVIEW_PLAY,
-        theme: JSON.parse(now.theme) as unknown,
+        theme: (JSON.parse(now.content) as PreviewContent).theme,
         play: playId,
         height: now.visibleHeight(),
       };

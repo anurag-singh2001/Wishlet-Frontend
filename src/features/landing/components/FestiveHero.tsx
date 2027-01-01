@@ -37,6 +37,9 @@ export function FestiveHero({ pack }: { pack: FestivalPack }): React.JSX.Element
               </Button>
             </div>
             <span className="text-sm text-white/70">Takes about a minute · Works on any phone</span>
+            <span className="text-sm text-white/70">
+              You choose how long it stays, up to 90 days
+            </span>
           </div>
           <div className="py-4 md:flex-1 md:py-0">
             <PhoneDemo />
