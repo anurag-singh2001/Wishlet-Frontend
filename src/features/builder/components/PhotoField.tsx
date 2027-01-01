@@ -42,7 +42,7 @@ export function PhotoField({
           </button>
         ) : (
           <label
-            className={`flex h-11 cursor-pointer items-center rounded-control px-3 text-sm font-bold text-brand focus-within:outline-2 focus-within:outline-brand ${
+            className={`relative flex h-11 cursor-pointer items-center rounded-control px-3 text-sm font-bold text-brand focus-within:outline-2 focus-within:outline-brand ${
               isUploading ? "pointer-events-none opacity-50" : ""
             }`}
           >

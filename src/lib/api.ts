@@ -34,7 +34,7 @@ export type ReactionId = "heart" | "moved" | "party" | "laugh";
 /** Display order and emoji for each reaction. */
 export const REACTIONS: { id: ReactionId; emoji: string; label: string }[] = [
   { id: "heart", emoji: "❤️", label: "Love" },
-  { id: "moved", emoji: "🥹", label: "Moved" },
+  { id: "moved", emoji: "🥲", label: "Moved" },
   { id: "party", emoji: "🎉", label: "Celebrate" },
   { id: "laugh", emoji: "😂", label: "Haha" },
 ];

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import type { CustomTheme } from "../custom/theme";
-import { PREVIEW_READY, PREVIEW_THEME, readPreviewMessage } from "./preview-messages";
+import { usePreviewLink } from "./use-preview-link";
 
 const VIEW_W = 390;
 const VIEW_H = 844;
@@ -17,6 +17,8 @@ interface TemplateFrameProps {
   photo?: string;
   /** Look of a "Make your own" wish. */
   theme?: CustomTheme;
+  /** Raise this number to show the cover of the look and let it open. */
+  playId?: number;
   /** Rendered pixel width; height follows the 390x844 phone ratio. Ignored with `cover`. */
   width?: number;
   /** Fill the parent box instead: scale to cover it, centred, cropping the overflow. */
@@ -62,20 +64,19 @@ export function TemplateFrame(props: TemplateFrameProps): React.JSX.Element {
     return () => clearTimeout(id);
   }, [target, theme, shown.target]);
 
-  useEffect(() => {
-    if (!theme) return;
-    const send = (): void => {
-      const message = { type: PREVIEW_THEME, theme: JSON.parse(theme) as unknown };
-      frameRef.current?.contentWindow?.postMessage(message, window.location.origin);
-    };
-    const onMessage = (event: MessageEvent<unknown>): void => {
-      const message = readPreviewMessage(event, frameRef.current?.contentWindow);
-      if (message?.type === PREVIEW_READY) send();
-    };
-    send();
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [theme]);
+  usePreviewLink({
+    frameRef,
+    src: shown.src,
+    theme,
+    playId: props.playId,
+    // Only a top-aligned cover crops the bottom of the page.
+    visibleHeight: (): number | undefined => {
+      const el = boxRef.current;
+      if (!cover || !alignTop || !el?.clientWidth) return undefined;
+      const scale = Math.max(el.clientWidth / VIEW_W, el.clientHeight / VIEW_H);
+      return Math.min(VIEW_H, Math.round(el.clientHeight / scale));
+    },
+  });
 
   useEffect(() => {
     const el = boxRef.current;

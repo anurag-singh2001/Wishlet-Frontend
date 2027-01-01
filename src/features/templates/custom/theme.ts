@@ -131,6 +131,9 @@ export function wishLine(occasionName: string): string {
   const lower = occasionName.toLowerCase();
   if (lower === DEFAULT_THEME.occasionName.toLowerCase()) return "A special wish for you";
   const name = COMMON_NAMES.includes(lower) ? lower : occasionName;
-  if (/['’]/.test(name) || name.split(/\s+/).length > 2) return `${name}: a wish for you`;
+  // "A विदाई wish" reads badly, so names in other scripts take the colon form too.
+  const otherScript = /[^\P{L}\p{Script=Latin}]/u.test(name);
+  if (otherScript || /['’]/.test(name) || name.split(/\s+/).length > 2)
+    return `${name}: a wish for you`;
   return `${/^[aeiou]/i.test(name) ? "An" : "A"} ${name} wish for you`;
 }

@@ -22,6 +22,9 @@ interface CustomWish {
   active: boolean;
   theme: CustomTheme;
   setTheme: (theme: CustomTheme) => void;
+  /** Raised each time the preview should play the opening. */
+  playId: number;
+  playOpening: () => void;
   errors: Partial<Record<TextField, string>>;
   /** True when the field is filled in, or the wish is not a custom one. Otherwise shows an error. */
   check: (field: TextField) => boolean;
@@ -39,6 +42,7 @@ export function useCustomWish({
   const theme = state.theme ?? fresh;
   const [missing, setMissing] = useState<TextField | null>(null);
   const [handled, setHandled] = useState(false);
+  const [playId, setPlayId] = useState(0);
 
   // The site config arrives after the first render, so the link is followed once it is here.
   if (requested && !handled) {
@@ -50,6 +54,8 @@ export function useCustomWish({
     active,
     theme,
     setTheme: (next) => update({ theme: next }),
+    playId,
+    playOpening: () => setPlayId((id) => id + 1),
     errors: missing && !theme[missing].trim() ? { [missing]: MISSING[missing] } : {},
     check: (field) => {
       const ok = !active || theme[field].trim() !== "";

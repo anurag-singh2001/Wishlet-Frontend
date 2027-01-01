@@ -47,6 +47,7 @@ export function StepDetails({
       </Field>
       <MessageSuggestions
         occasion={state.occasion}
+        occasionName={state.theme?.occasionName}
         message={state.message}
         onPick={(text) => update({ message: text })}
       />

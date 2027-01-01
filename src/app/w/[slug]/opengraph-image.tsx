@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 import React from "react";
 
-export const runtime = "edge";
 export const alt = "Wishlet Preview";
 export const size = {
   width: 1200,
@@ -14,6 +13,7 @@ import { getOccasionTheme } from "@/features/viewer/lib/occasion-theme";
 import { CustomOgCard } from "@/features/viewer/lib/custom-og";
 import { CUSTOM_OCCASION, CUSTOM_TEMPLATE, toSafeTheme } from "@/features/templates/custom/theme";
 import { getStoryFonts } from "@/features/templates/story/fonts";
+import { loadHindiShaper } from "@/features/templates/story/hindi-shaper";
 import { loadStoryFonts, storyFontText } from "@/features/templates/story/load-fonts";
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
@@ -40,10 +40,11 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       getStoryFonts(CUSTOM_TEMPLATE, custom),
       storyFontText(custom.title, recipientName),
     );
-    return new ImageResponse(<CustomOgCard theme={custom} recipientName={recipientName} />, {
-      ...size,
-      ...(fonts.length > 0 && { fonts }),
-    });
+    const hindi = await loadHindiShaper(fonts, custom.title, recipientName);
+    return new ImageResponse(
+      <CustomOgCard theme={custom} recipientName={recipientName} hindi={hindi} />,
+      { ...size, ...(fonts.length > 0 && { fonts }) },
+    );
   }
 
   const theme = getOccasionTheme(occasion);

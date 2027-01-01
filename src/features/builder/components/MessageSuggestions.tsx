@@ -3,17 +3,20 @@ import { suggestionsFor } from "../lib/message-suggestions";
 
 interface MessageSuggestionsProps {
   occasion: string;
+  /** What a "Make your own" wish celebrates. */
+  occasionName?: string;
   message: string;
   onPick: (text: string) => void;
 }
 
 export function MessageSuggestions({
   occasion,
+  occasionName,
   message,
   onPick,
 }: MessageSuggestionsProps): React.ReactElement | null {
   const [showAll, setShowAll] = useState(false);
-  const all = suggestionsFor(occasion);
+  const all = suggestionsFor(occasion, occasionName);
   if (all.length === 0) return null;
   const visible = showAll ? all : all.slice(0, 3);
 

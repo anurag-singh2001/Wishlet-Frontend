@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, type Transition } from "framer-motion";
 import { Envelope } from "../templates/birthday-minimal-parts/Envelope";
 import { CARD_FONTS } from "./card-fonts";
@@ -8,14 +8,27 @@ import { isDarkPalette, PALETTES, wishLine, type CustomTheme } from "./theme";
 
 const RING = "focus-visible:outline-3 focus-visible:outline-offset-8 focus-visible:outline-current";
 
+/** Room the tallest cover needs at full size. */
+const COVER_HEIGHT = 430;
+
 interface CustomCoverProps {
   theme: CustomTheme;
   onOpen: () => void;
   transition: Transition;
+  /** Builder preview: open without a tap after this long. */
+  openAfterMs?: number;
+  /** Builder preview: fit the cover into this much of the top of the page. */
+  height?: number;
 }
 
 /** What the recipient sees first: an envelope to unseal, or a simple tap-to-open cover. */
-export function CustomCover({ theme, onOpen, transition }: CustomCoverProps): React.JSX.Element {
+export function CustomCover({
+  theme,
+  onOpen,
+  transition,
+  openAfterMs,
+  height,
+}: CustomCoverProps): React.JSX.Element {
   const reduce = useReducedMotion();
   const [opening, setOpening] = useState(false);
   const { background, accent, soft } = PALETTES[theme.palette];
@@ -29,6 +42,16 @@ export function CustomCover({ theme, onOpen, transition }: CustomCoverProps): Re
     return () => clearTimeout(t);
   }, [opening, reduce, onOpen]);
 
+  const sealed = useRef(theme.opening === "envelope");
+  useEffect(() => {
+    sealed.current = theme.opening === "envelope";
+  }, [theme.opening]);
+  useEffect(() => {
+    if (openAfterMs === undefined) return;
+    const t = setTimeout(() => (sealed.current ? setOpening(true) : onOpen()), openAfterMs);
+    return () => clearTimeout(t);
+  }, [openAfterMs, onOpen]);
+
   const heading = (
     <h2
       className={`w-full break-words ${font.nameClass}`}
@@ -41,7 +64,7 @@ export function CustomCover({ theme, onOpen, transition }: CustomCoverProps): Re
     <p className="mt-3 text-sm font-semibold">{text}</p>
   );
 
-  return (
+  const cover = (
     <motion.div
       initial={{ opacity: 0, scale: reduce ? 1 : 0.94 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -86,5 +109,20 @@ export function CustomCover({ theme, onOpen, transition }: CustomCoverProps): Re
         </button>
       )}
     </motion.div>
+  );
+
+  if (height === undefined) return cover;
+  return (
+    <div
+      className="absolute inset-x-0 top-0 z-10 flex items-center justify-center px-6"
+      style={{ height }}
+    >
+      <div
+        className="flex w-full flex-none justify-center"
+        style={{ transform: `scale(${Math.min(1, height / COVER_HEIGHT)})` }}
+      >
+        {cover}
+      </div>
+    </div>
   );
 }

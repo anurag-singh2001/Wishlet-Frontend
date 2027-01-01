@@ -181,6 +181,8 @@ export function BuilderShell(): React.ReactElement {
               theme={custom.theme}
               error={custom.errors.title}
               onTheme={custom.setTheme}
+              playId={custom.playId}
+              onPlay={custom.playOpening}
             />
           ) : step === 2 ? (
             <StepDesign
@@ -219,7 +221,7 @@ export function BuilderShell(): React.ReactElement {
       </div>
 
       <aside className="hidden flex-1 items-center justify-center bg-brand-soft p-8 lg:flex">
-        <LivePreview state={state} />
+        <LivePreview state={state} playId={custom.playId} />
       </aside>
 
       <Sheet open={previewOpen} onClose={() => setPreviewOpen(false)} title="Preview">

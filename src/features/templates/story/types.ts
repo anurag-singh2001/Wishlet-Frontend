@@ -1,3 +1,5 @@
+import type { HindiShaper } from "./hindi-shaper";
+
 export interface StoryCardProps {
   recipientName: string;
   senderName: string;
@@ -6,6 +8,8 @@ export interface StoryCardProps {
   occasion: string;
   /** `content.theme` of a "Make your own" wish; other cards ignore it. */
   theme?: unknown;
+  /** Draws joined Hindi letters; set when the wish has any. */
+  hindi?: HindiShaper;
   /** Reveal stage 0-4 for the animated story; undefined shows everything. */
   reveal?: number;
 }

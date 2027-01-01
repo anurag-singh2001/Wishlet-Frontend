@@ -13,17 +13,19 @@ import {
   EFFECT_CHOICES,
   FONT_CHOICES,
   MOOD_CHOICES,
-  OPENING_CHOICES,
   PALETTE_CHOICES,
   STICKER_CHOICES,
 } from "./customise/choices";
 import { CustomiseTabs, PANEL_ID, tabId, type Tab } from "./customise/CustomiseTabs";
+import { OpeningField } from "./customise/OpeningField";
 
 interface StepCustomiseProps {
   state: BuilderState;
   theme: CustomTheme;
   error?: string;
   onTheme: (theme: CustomTheme) => void;
+  playId: number;
+  onPlay: () => void;
 }
 
 /** Step 2 for "Make your own": the preview stays put while the choices scroll under it. */
@@ -32,6 +34,8 @@ export function StepCustomise({
   theme,
   error,
   onTheme,
+  playId,
+  onPlay,
 }: StepCustomiseProps): React.ReactElement {
   const [tab, setTab] = useState<Tab>("Mood");
   const set = (change: Partial<CustomTheme>): void => onTheme({ ...theme, ...change });
@@ -60,6 +64,7 @@ export function StepCustomise({
             message={state.message || "Your message will appear here."}
             occasion={state.occasion}
             theme={wishTheme({ ...state, theme })}
+            playId={playId}
             cover
             alignTop
             title="Live preview of your wish"
@@ -139,14 +144,13 @@ export function StepCustomise({
                 onChange={(sticker) => set({ sticker })}
                 columns="grid-cols-3"
               />
-              <ChoiceGroup
-                label="How it opens"
-                heading
-                row
-                choices={OPENING_CHOICES}
+              <OpeningField
                 value={theme.opening}
-                onChange={(opening) => set({ opening })}
-                columns="grid-cols-1"
+                onChange={(opening) => {
+                  set({ opening });
+                  if (opening !== "direct") onPlay();
+                }}
+                onPlay={onPlay}
               />
             </>
           )}

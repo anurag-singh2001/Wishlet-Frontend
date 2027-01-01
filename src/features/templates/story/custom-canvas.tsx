@@ -3,9 +3,9 @@ import { isDarkPalette, PALETTES, toSafeTheme } from "../custom/theme";
 import { edgeArt } from "./custom-canvas-art";
 import { stickerImage } from "./custom-canvas-sticker";
 import { cardMessage, nameSize, titleSize } from "./custom-canvas-text";
-import { forSatori } from "./devanagari";
 import { customFamilies } from "./fonts";
 import { stage } from "./reveal";
+import { storyText } from "./StoryText";
 import type { StoryCardProps } from "./types";
 
 const centred: React.CSSProperties = {
@@ -24,6 +24,7 @@ export function CustomCanvasStory({
   photo,
   reveal,
   theme: rawTheme,
+  hindi,
 }: StoryCardProps): React.ReactElement {
   const theme = toSafeTheme(rawTheme);
   const { background, accent, text, soft } = PALETTES[theme.palette];
@@ -32,6 +33,10 @@ export function CustomCanvasStory({
   const letter = cardMessage(message, Boolean(photo));
   const photoSize = [...theme.title].length > 26 ? 390 : 450;
   const face = { fontFamily: display, fontWeight: weight };
+  const family = display.split(",")[0];
+  const nameFont = nameSize(recipientName, theme.font);
+  const titleFont = titleSize(theme.title, theme.font);
+  const letterFont = theme.font === "handwritten" ? 50 : 40;
 
   return (
     <div
@@ -66,24 +71,38 @@ export function CustomCanvasStory({
           ...centred,
           ...face,
           color: accent,
-          fontSize: titleSize(theme.title, theme.font),
+          fontSize: titleFont,
           lineHeight: 1.2,
           ...stage(reveal, 1),
         }}
       >
-        {forSatori(theme.title)}
+        {storyText(theme.title, hindi, {
+          family,
+          weight,
+          size: titleFont,
+          lineHeight: 1.2,
+          color: accent,
+          maxWidth: 820,
+        })}
       </div>
       <div
         style={{
           ...centred,
           ...face,
-          fontSize: nameSize(recipientName, theme.font),
+          fontSize: nameFont,
           lineHeight: 1.25,
           marginTop: 24,
           ...stage(reveal, 2),
         }}
       >
-        {forSatori(recipientName)}
+        {storyText(recipientName, hindi, {
+          family,
+          weight,
+          size: nameFont,
+          lineHeight: 1.25,
+          color: text,
+          maxWidth: 820,
+        })}
       </div>
       {photo && (
         <div
@@ -110,13 +129,20 @@ export function CustomCanvasStory({
           style={{
             ...centred,
             marginTop: 48,
-            fontSize: theme.font === "handwritten" ? 50 : 40,
+            fontSize: letterFont,
             lineHeight: 1.45,
             whiteSpace: "pre-wrap",
             ...stage(reveal, 3),
           }}
         >
-          {forSatori(letter)}
+          {storyText(letter, hindi, {
+            family: body.split(",")[0],
+            weight: 400,
+            size: letterFont,
+            lineHeight: 1.45,
+            color: text,
+            maxWidth: 820,
+          })}
         </div>
       )}
       {senderName && (
@@ -133,7 +159,14 @@ export function CustomCanvasStory({
             With love,
           </div>
           <div style={{ ...centred, ...face, color: accent, fontSize: 54, lineHeight: 1.3 }}>
-            {forSatori(senderName)}
+            {storyText(senderName, hindi, {
+              family,
+              weight,
+              size: 54,
+              lineHeight: 1.3,
+              color: accent,
+              maxWidth: 820,
+            })}
           </div>
         </div>
       )}

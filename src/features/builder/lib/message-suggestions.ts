@@ -1,3 +1,5 @@
+import { customSuggestions } from "./custom-message-suggestions";
+
 export interface MessageSuggestion {
   id: string;
   style: string;
@@ -205,6 +207,8 @@ const SUGGESTIONS: Record<string, MessageSuggestion[]> = {
   ],
 };
 
-export function suggestionsFor(occasion: string): MessageSuggestion[] {
-  return SUGGESTIONS[occasion] ?? [];
+/** `occasionName` picks the ideas of a "Make your own" quick choice. */
+export function suggestionsFor(occasion: string, occasionName = ""): MessageSuggestion[] {
+  const own = occasion === "custom" ? customSuggestions(occasionName) : undefined;
+  return own ?? SUGGESTIONS[occasion] ?? [];
 }
