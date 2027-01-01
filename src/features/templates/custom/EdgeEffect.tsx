@@ -2,7 +2,9 @@
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Heart, Petal, Star } from "../kit/decor";
-import { isDarkPalette, PALETTES, type EffectId, type PaletteId } from "./theme";
+import type { ThemeColours } from "./colours";
+import { AMOUNT_SCALE } from "./sizes";
+import type { EffectId, Level } from "./theme";
 
 const COUNT: Record<Exclude<EffectId, "none">, number> = {
   confetti: 26,
@@ -41,24 +43,32 @@ function Shape({
 
 interface EdgeEffectProps {
   effect: EffectId;
-  palette: PaletteId;
+  colours: ThemeColours;
+  amount: Level;
+  /** Text starts at the left edge, so the pieces on that side stay closer to it. */
+  leftText: boolean;
 }
 
 /** The chosen effect, kept to the left and right edges so it never covers the words. */
-export function EdgeEffect({ effect, palette }: EdgeEffectProps): React.JSX.Element | null {
+export function EdgeEffect({
+  effect,
+  colours,
+  amount,
+  leftText,
+}: EdgeEffectProps): React.JSX.Element | null {
   const reduce = useReducedMotion();
   if (reduce || effect === "none") return null;
-  const { accent, soft } = PALETTES[palette];
   // White snow would vanish on a light card.
-  const dark = isDarkPalette(palette);
+  const { accent, soft, dark } = colours;
   const colors = effect === "snow" ? [dark ? "#FFFFFF" : soft] : [accent, soft, soft];
   if (effect === "confetti") colors.push(dark ? "#FFFFFF" : "#F5B700", "#EF6F6C");
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
       <div className="sticky top-0 h-dvh overflow-hidden">
-        {Array.from({ length: COUNT[effect] }, (_, i) => {
-          const side = rand(i, 0) * 6;
+        {Array.from({ length: Math.round(COUNT[effect] * AMOUNT_SCALE[amount]) }, (_, i) => {
+          const tight = leftText && i % 2 === 0;
+          const side = rand(i, 0) * (tight ? 2 : 6);
           const place: React.CSSProperties =
             i % 2 === 0 ? { left: `${side.toFixed(2)}%` } : { right: `${side.toFixed(2)}%` };
           const size = Math.round(10 + rand(i, 1) * 10);
@@ -83,7 +93,7 @@ export function EdgeEffect({ effect, palette }: EdgeEffectProps): React.JSX.Elem
             );
           }
           const up = effect === "hearts";
-          const drift = (rand(i, 5) - 0.5) * 24;
+          const drift = tight ? 0 : (rand(i, 5) - 0.5) * 24;
           return (
             <motion.div
               key={i}

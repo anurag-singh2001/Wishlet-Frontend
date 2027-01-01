@@ -1,4 +1,5 @@
 import type { CustomTheme } from "@/features/templates/custom/theme";
+import type { KeepSelection } from "@/features/keep/lib/keep-for";
 
 export interface BuilderState {
   occasion: string;
@@ -13,6 +14,8 @@ export interface BuilderState {
   photoPublicId?: string;
   /** Optional voice message, already uploaded to Cloudinary. */
   voice?: VoiceClip;
+  /** How long the wish stays (default 7 days). Sent beside the content, never in it. */
+  keep?: KeepSelection;
   /** Recipients may react to the wish (default true). */
   reactionsEnabled?: boolean;
   /** Look of a "Make your own" wish, as typed so far (see `wishTheme` for the safe one). */

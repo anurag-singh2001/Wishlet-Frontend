@@ -1,3 +1,5 @@
+import { samplePhoto } from "./sample-photo";
+import { CUSTOM_SEEDS } from "./seed-custom";
 import type { StoredWish } from "./state";
 
 const DAY_MS = 86_400_000;
@@ -40,6 +42,35 @@ const SEEDS: Seed[] = [
 
 /** Sample wishes owned by the mock user; each one's delete token is `seed-token`. */
 export function seedWishes(): StoredWish[] {
+  return [...templateWishes(), ...customWishes()];
+}
+
+function customWishes(): StoredWish[] {
+  const photo = samplePhoto();
+  return CUSTOM_SEEDS.map((seed, i) => ({
+    id: `seed-custom-${i + 1}`,
+    slug: seed.slug,
+    templateId: "custom-canvas",
+    occasion: "custom",
+    content: {
+      recipientName: seed.to,
+      senderName: seed.from,
+      message: seed.message,
+      photos: seed.photo ? [photo] : [],
+      audience: "one",
+      theme: seed.theme,
+    },
+    // Older than the other samples, so those stay first in My wishes.
+    createdAt: new Date(Date.now() - (SEEDS.length + i + 1) * 3_600_000).toISOString(),
+    expiresAt: new Date(Date.now() + 30 * DAY_MS).toISOString(),
+    ownerId: "mock-user",
+    deleteToken: "seed-token",
+    viewCount: 0,
+    reactions: new Map(),
+  }));
+}
+
+function templateWishes(): StoredWish[] {
   return SEEDS.map(([slug, templateId, occasion, recipientName, message], i) => ({
     id: `seed-${i + 1}`,
     slug,

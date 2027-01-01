@@ -1,3 +1,4 @@
+import { DEFAULT_KEEP, keepError } from "@/features/keep/lib/keep-for";
 import type { BuilderState } from "../types";
 
 export const MESSAGE_MAX = 500;
@@ -6,10 +7,13 @@ export interface DetailErrors {
   recipientName?: string;
   message?: string;
   senderName?: string;
+  keep?: string;
 }
 
 export function validateDetails(state: BuilderState): DetailErrors {
   const errors: DetailErrors = {};
+  const keep = keepError(state.keep ?? DEFAULT_KEEP, Date.now());
+  if (keep) errors.keep = keep;
   if (!state.recipientName.trim()) {
     errors.recipientName =
       state.audience === "group"

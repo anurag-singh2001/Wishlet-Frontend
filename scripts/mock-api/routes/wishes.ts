@@ -1,5 +1,6 @@
 import { REACTIONS, type ReactionId } from "@/lib/api";
 import { HttpError, readJson, type Route } from "../http";
+import { resolveExpiresAt } from "../keep-for";
 import type { MockState, StoredWish } from "../state";
 import {
   assertOwner,
@@ -93,11 +94,26 @@ export const wishRoutes: Route[] = [
       const body = await readJson(req);
       const wish = findWish(state, slug);
       assertOwner(req, wish);
-      if (typeof body.reactionsEnabled !== "boolean") {
-        throw new HttpError(400, "VALIDATION_ERROR", "Invalid request payload");
+      const { reactionsEnabled: reactions, keepFor } = body;
+      const wrong = reactions !== undefined && typeof reactions !== "boolean";
+      if (wrong || (reactions === undefined && keepFor === undefined)) {
+        throw new HttpError(400, "VALIDATION_ERROR", "Send reactionsEnabled, keepFor or both.");
       }
-      wish.content = { ...wish.content, reactionsEnabled: body.reactionsEnabled };
-      return { body: { reactionsEnabled: body.reactionsEnabled } };
+      const expiresAt = keepFor === undefined ? undefined : resolveExpiresAt(keepFor);
+      // A wish in its last minute is treated as ended, as in the backend.
+      if (wish.expiresAt !== null && Date.parse(wish.expiresAt) - Date.now() < 60_000) {
+        throw new HttpError(410, "EXPIRED", "This wish has expired.");
+      }
+      if (reactions !== undefined) {
+        wish.content = { ...wish.content, reactionsEnabled: reactions };
+      }
+      if (expiresAt) wish.expiresAt = expiresAt;
+      return {
+        body: {
+          ...(reactions !== undefined && { reactionsEnabled: reactions }),
+          ...(expiresAt && { expiresAt }),
+        },
+      };
     },
   },
 ];

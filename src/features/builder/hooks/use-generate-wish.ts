@@ -7,6 +7,7 @@ import { saveWishToken } from "@/lib/wish-tokens";
 import { trackWishCreated } from "@/lib/analytics";
 import { insights } from "@/lib/insights";
 import { quickChoiceId, wishTheme } from "../lib/custom-wish";
+import { clearDraft } from "../lib/draft-storage";
 import type { BuilderState } from "../types";
 
 interface Created {
@@ -26,6 +27,8 @@ export function useGenerateWish(onCreated: (created: Created) => void) {
       return createWish(payload);
     },
     onSuccess: (data, variables) => {
+      // Here and not in the component: it also runs if the builder was left meanwhile.
+      clearDraft();
       const theme = wishTheme(variables);
       saveWishToken(data.slug, data.deleteToken, {
         recipientName: variables.recipientName.trim(),

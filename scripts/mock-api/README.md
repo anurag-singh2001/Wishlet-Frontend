@@ -50,4 +50,6 @@ site's `/api/e`, which forwards to `POST /api/v1/events` here. See what arrived 
 ## Keeping it in step
 
 `catalog.ts` is a copy of `backend/src/config/catalog.ts` (plus `custom`). Update both together.
+Sample "Make your own" wishes (`seed-custom.ts`) show every look choice, plus one saved without the newer ones.
+
 The mock does not rate limit or validate as strictly as the backend (for example `content.theme`).

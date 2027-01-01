@@ -11,3 +11,10 @@ test("timeLeft labels the time remaining", () => {
   assert.deepEqual(timeLeft(at(-1), NOW), { expired: true, label: "Expired" });
   assert.deepEqual(timeLeft(null, NOW), { expired: false, label: "" });
 });
+
+test("from 48 hours up the label counts days", () => {
+  const hour = 3_600_000;
+  assert.equal(timeLeft(at(48 * hour - 60_000), NOW).label, "47h 59m left");
+  assert.equal(timeLeft(at(48 * hour), NOW).label, "2 days left");
+  assert.equal(timeLeft(at(7 * 24 * hour - 1), NOW).label, "6 days left");
+});

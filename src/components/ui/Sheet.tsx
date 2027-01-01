@@ -19,6 +19,11 @@ export function Sheet({ open, onClose, title, children }: SheetProps): React.JSX
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const close = useRef(onClose);
+
+  useEffect(() => {
+    close.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -26,10 +31,13 @@ export function Sheet({ open, onClose, title, children }: SheetProps): React.JSX
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const panel = panelRef.current;
-    (panel?.querySelector<HTMLElement>(FOCUSABLE) ?? panel)?.focus();
+    const first =
+      panel?.querySelector<HTMLElement>("[data-autofocus]") ??
+      panel?.querySelector<HTMLElement>(FOCUSABLE);
+    (first ?? panel)?.focus();
 
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") close.current();
     };
     document.addEventListener("keydown", onKey);
     return () => {
@@ -37,7 +45,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps): React.JSX
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   const slide = reduce ? { opacity: 0 } : { opacity: 0, y: 48 };
 

@@ -3,8 +3,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, type Transition } from "framer-motion";
 import { Envelope } from "../templates/birthday-minimal-parts/Envelope";
 import { CARD_FONTS } from "./card-fonts";
+import { themeColours } from "./colours";
+import { SealSticker } from "./SealSticker";
+import { useFitWords } from "./use-fit-words";
 import { ThemeSticker } from "./ThemeSticker";
-import { isDarkPalette, PALETTES, wishLine, type CustomTheme } from "./theme";
+import type { CustomTheme } from "./theme";
+import { wishLine } from "./wording";
 
 const RING = "focus-visible:outline-3 focus-visible:outline-offset-8 focus-visible:outline-current";
 
@@ -31,10 +35,11 @@ export function CustomCover({
 }: CustomCoverProps): React.JSX.Element {
   const reduce = useReducedMotion();
   const [opening, setOpening] = useState(false);
-  const { background, accent, soft } = PALETTES[theme.palette];
-  const paper = isDarkPalette(theme.palette) ? "#F4E8CF" : background;
+  const { background, accent, soft, dark, far } = themeColours(theme);
+  const paper = dark ? "#F4E8CF" : background;
   const line = wishLine(theme.occasionName);
   const font = CARD_FONTS[theme.font];
+  const fitLine = useFitWords<HTMLHeadingElement>(`${theme.font}|${line}`);
 
   useEffect(() => {
     if (!opening) return;
@@ -54,6 +59,7 @@ export function CustomCover({
 
   const heading = (
     <h2
+      ref={fitLine}
       className={`w-full break-words ${font.nameClass}`}
       style={{ fontFamily: font.family, fontWeight: font.weight }}
     >
@@ -79,6 +85,7 @@ export function CustomCover({
             onOpen={() => setOpening(true)}
             label={`Open: ${line}`}
             ring={RING}
+            sealArt={<SealSticker sticker={theme.sticker} accent={background} soft={far} />}
             colors={{
               paper: ["#FFFFFF", paper],
               flap: "#FFFDF9",
@@ -102,7 +109,7 @@ export function CustomCover({
             animate={reduce ? undefined : { y: [0, -10, 0], rotate: [-3, 3, -3] }}
             transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
           >
-            <ThemeSticker sticker={theme.sticker} palette={theme.palette} height={132} />
+            <ThemeSticker sticker={theme.sticker} accent={accent} soft={soft} height={132} />
           </motion.span>
           {heading}
           {hint("Tap to open")}

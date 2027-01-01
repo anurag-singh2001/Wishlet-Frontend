@@ -1,5 +1,6 @@
 import { wishTheme } from "@/features/builder/lib/custom-wish";
 import type { ApiTemplate, BuilderState } from "@/features/builder/types";
+import { DEFAULT_KEEP, keepRefusal, toKeepFor, type KeepFor } from "@/features/keep/lib/keep-for";
 import { authHeaders } from "./auth-token";
 import { insights } from "./insights";
 
@@ -85,6 +86,7 @@ export async function getTemplates(): Promise<{ templates: ApiTemplate[] }> {
 }
 
 export async function createWish(payload: BuilderState): Promise<CreatedWish> {
+  const keepFor = toKeepFor(payload.keep ?? DEFAULT_KEEP, Date.now());
   const res = await fetch(`${API_URL}/api/v1/wishes`, {
     method: "POST",
     // Signed in: the wish is also saved to the account.
@@ -93,6 +95,7 @@ export async function createWish(payload: BuilderState): Promise<CreatedWish> {
       templateId: payload.templateId,
       occasion: payload.occasion,
       visitId: insights.visitId(),
+      ...(keepFor && { keepFor }),
       content: {
         recipientName: payload.recipientName,
         audience: payload.audience ?? "one",
@@ -110,7 +113,10 @@ export async function createWish(payload: BuilderState): Promise<CreatedWish> {
     }),
   });
   if (res.status === 401) throw new Error("UNAUTHORIZED");
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed to generate wish"));
+  if (!res.ok) {
+    const message = await errorMessage(res, "Failed to generate wish");
+    throw new Error(keepRefusal(message) ?? message);
+  }
   return res.json() as Promise<CreatedWish>;
 }
 
@@ -231,15 +237,18 @@ export async function reactToWish(
 export async function updateWishSettings(
   slug: string,
   token: string | null | undefined,
-  settings: { reactionsEnabled: boolean },
-): Promise<{ reactionsEnabled: boolean }> {
+  settings: { reactionsEnabled?: boolean; keepFor?: KeepFor },
+): Promise<{ reactionsEnabled?: boolean; expiresAt?: string }> {
   const res = await fetch(`${API_URL}/api/v1/wishes/${slug}/settings`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json", ...ownerHeaders(token) },
     body: JSON.stringify(settings),
   });
-  if (!res.ok) throw new Error(await errorMessage(res, "Couldn't update settings"));
-  return res.json() as Promise<{ reactionsEnabled: boolean }>;
+  if (!res.ok) {
+    const code = { 403: "FORBIDDEN", 404: "NOT_FOUND", 410: "EXPIRED" }[res.status];
+    throw new Error(code ?? (await errorMessage(res, "Couldn't update settings")));
+  }
+  return res.json() as Promise<{ reactionsEnabled?: boolean; expiresAt?: string }>;
 }
 
 export async function uploadImageFallback(

@@ -16,11 +16,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CARD_FONTS } from "@/features/templates/custom/card-fonts";
+import { themeColours } from "@/features/templates/custom/colours";
 import {
+  DEFAULT_THEME,
   MOOD_IDS,
   MOODS,
-  PALETTE_IDS,
-  PALETTES,
+  READY_PALETTE_IDS,
   type EffectId,
   type FontId,
   type MoodId,
@@ -37,7 +38,7 @@ const icon = (Icon: LucideIcon): React.JSX.Element => (
 
 /** A little card in the palette's own colours. */
 function Swatch({ palette, font }: { palette: PaletteId; font?: FontId }): React.JSX.Element {
-  const { background, accent, soft } = PALETTES[palette];
+  const { background, accent, soft } = themeColours({ ...DEFAULT_THEME, palette });
   const face = font && CARD_FONTS[font];
   return (
     <span
@@ -69,7 +70,7 @@ export const MOOD_CHOICES: Choice<MoodId>[] = MOOD_IDS.map((id) => ({
   art: <Swatch palette={MOODS[id].palette} font={MOODS[id].font} />,
 }));
 
-export const PALETTE_CHOICES: Choice<PaletteId>[] = PALETTE_IDS.map((id) => ({
+export const PALETTE_CHOICES: Choice<PaletteId>[] = READY_PALETTE_IDS.map((id) => ({
   id,
   label: capital(id),
   art: <Swatch palette={id} />,
