@@ -94,6 +94,6 @@ export function drawEndCard(
   ctx.fillText("Wishlet", cx, h * 0.51 + lift);
   ctx.fillStyle = "rgba(255,255,255,0.85)";
   ctx.font = `500 ${46 * k}px ${UI_FONT}`;
-  ctx.fillText("Send a wish they'll never forget", cx, h * 0.565 + lift);
+  ctx.fillText("Send a wish made just for them", cx, h * 0.565 + lift);
   ctx.restore();
 }

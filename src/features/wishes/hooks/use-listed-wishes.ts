@@ -8,7 +8,13 @@ import { listOwnedWishes } from "@/lib/wish-tokens";
 import type { ListedWish } from "../types";
 
 /** Account wishes (when signed in) merged with this device's wishes, deduped by slug. */
-export function useListedWishes(): { wishes: ListedWish[] | null; drop: (slug: string) => void } {
+export function useListedWishes(): {
+  wishes: ListedWish[] | null;
+  drop: (slug: string) => void;
+  /** The account's list could not be loaded; `wishes` has this device's only. */
+  failed: boolean;
+  retry: () => void;
+} {
   const { status } = useAuth();
   const signedIn = status === "signedIn";
   const [local, setLocal] = useState<ListedWish[] | null>(null);
@@ -51,5 +57,8 @@ export function useListedWishes(): { wishes: ListedWish[] | null; drop: (slug: s
     );
   }, [local, status, signedIn, remote.isPending, remote.data, dropped]);
 
-  return { wishes, drop };
+  const failed = signedIn && remote.isError && !remote.data;
+  const retry = (): void => void remote.refetch();
+
+  return { wishes, drop, failed, retry };
 }

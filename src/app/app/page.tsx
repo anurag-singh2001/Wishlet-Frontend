@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Button } from "@/components/ui";
 import { QuickStartOccasions } from "@/features/site-config/components/QuickStartOccasions";
 import { AppAccountRow } from "./AppAccountRow";
 import { AppAdminRow } from "./AppAdminRow";
@@ -16,14 +15,14 @@ export default function AppHomePage(): React.JSX.Element {
         <QuickStartOccasions />
         <div className="mt-2 flex items-center justify-between">
           <h2 className="text-[13px] font-bold uppercase tracking-[0.1em] text-muted">My wishes</h2>
-          <Link href="/wishes" className="text-sm font-bold text-brand">
+          <Link
+            href="/wishes"
+            className="-mr-2 flex min-h-11 min-w-11 items-center justify-center px-2 text-sm font-bold text-brand"
+          >
             See all
           </Link>
         </div>
         <AppRecentWishes />
-        <Button href="/build" variant="secondary" fullWidth>
-          Make another
-        </Button>
         <AppAdminRow />
         <AppAccountRow />
         <Link

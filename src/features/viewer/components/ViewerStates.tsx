@@ -56,7 +56,7 @@ export function ViewerError({
       </h1>
       <p className="max-w-sm text-muted">
         {notFound
-          ? "The link may be mistyped, or the wish was deleted."
+          ? "The link may be mistyped, or the wish has expired or been deleted."
           : "We couldn't load this wish. Please try again in a moment."}
       </p>
       {kind === "error" && onRetry && (
