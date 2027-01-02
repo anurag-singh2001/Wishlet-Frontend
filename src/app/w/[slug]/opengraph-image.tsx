@@ -12,9 +12,10 @@ import { getWish } from "@/lib/api";
 import { getOccasionTheme } from "@/features/viewer/lib/occasion-theme";
 import { CustomOgCard } from "@/features/viewer/lib/custom-og";
 import { CUSTOM_OCCASION, CUSTOM_TEMPLATE, toSafeTheme } from "@/features/templates/custom/theme";
-import { getStoryFonts } from "@/features/templates/story/fonts";
+import { customFamilies, getStoryFonts } from "@/features/templates/story/fonts";
 import { loadHindiShaper } from "@/features/templates/story/hindi-shaper";
 import { loadStoryFonts, storyFontText } from "@/features/templates/story/load-fonts";
+import { loadWordMeasure } from "@/features/templates/story/word-measure";
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -41,8 +42,11 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       storyFontText(custom.title, recipientName),
     );
     const hindi = await loadHindiShaper(fonts, custom.title, recipientName);
+    const { display, weight } = customFamilies(custom.font);
+    const family = display.split(",")[0];
+    const measure = await loadWordMeasure(fonts, family, weight, custom.font);
     return new ImageResponse(
-      <CustomOgCard theme={custom} recipientName={recipientName} hindi={hindi} />,
+      <CustomOgCard theme={custom} recipientName={recipientName} hindi={hindi} measure={measure} />,
       { ...size, ...(fonts.length > 0 && { fonts }) },
     );
   }

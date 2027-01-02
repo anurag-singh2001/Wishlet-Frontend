@@ -66,7 +66,7 @@ export function SignInView(): React.ReactElement {
           Sign in to start creating
         </h1>
         <p className="text-[16px] leading-normal text-[#4B4766]">
-          Make someone&apos;s day with a wish they&apos;ll open again and again.
+          Make someone&apos;s day with a wish made just for them.
         </p>
       </div>
       <SignInBenefits />

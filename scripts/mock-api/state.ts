@@ -3,6 +3,7 @@ import type { Branding } from "@/features/site-config/types";
 import { DEFAULT_BRANDING } from "@/features/site-config/lib/branding-defaults";
 import type { ApiWish, ReactionId } from "@/lib/api";
 import { FESTIVALS, OCCASIONS, TEMPLATES, type FestivalId } from "./catalog";
+import type { DataSet } from "./insights/visits";
 import { seedWishes } from "./seed";
 
 export const MOCK_TOKEN = "mock-token";
@@ -38,6 +39,8 @@ export interface MockState {
   blocked: Set<string>;
   /** Whether the mock user is an admin. */
   admin: boolean;
+  /** Which made-up numbers the reports use. */
+  insights: DataSet;
   /** Counting payloads received, oldest first. */
   events: unknown[];
 }
@@ -90,6 +93,7 @@ export function createState(): MockState {
     uploads: new Map(),
     blocked: new Set(),
     admin: true,
+    insights: "full",
     events: [],
   };
 }

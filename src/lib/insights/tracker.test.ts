@@ -245,3 +245,34 @@ test("payloads carry only known fields, never anything typed", () => {
 test("known template ids match the catalog", () => {
   assert.deepEqual([...TEMPLATE_IDS].sort(), TEMPLATES.map((x) => x.id).sort());
 });
+
+test("a restored draft counts its design once a visit, after the earlier steps", () => {
+  const w = world();
+  const design = { occasion: "birthday", templateId: "birthday-minimal" };
+  const restore = (): void => {
+    const t = load(w);
+    t.makerWanted();
+    t.track("maker_opened");
+    t.designRestored(design);
+    wait(w, 10_000);
+  };
+  restore();
+  assert.deepEqual(names(w), ["maker_wanted", "maker_opened", "design_chosen"]);
+  // A refresh in the same visit does not count it again.
+  restore();
+  assert.equal(names(w).filter((n) => n === "design_chosen").length, 1);
+  wait(w, VISIT_IDLE_MS + 1);
+  restore();
+  assert.deepEqual(names(w).slice(-3), ["maker_wanted", "maker_opened", "design_chosen"]);
+});
+
+test("a design picked by hand stops the restored one, and picks keep counting", () => {
+  const w = world();
+  const design = { occasion: "birthday", templateId: "birthday-minimal" };
+  const t = load(w);
+  t.track("design_chosen", design);
+  t.designRestored(design);
+  t.track("design_chosen", design);
+  wait(w, 10_000);
+  assert.equal(names(w).filter((n) => n === "design_chosen").length, 2);
+});

@@ -1,15 +1,17 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   deleteAdminWish,
   getAdminConfig,
-  getAdminStats,
   getAdminWishes,
+  getReport,
   saveBranding,
   saveCatalog,
   setUserBlocked,
 } from "../lib/admin-api";
+import type { Reports } from "../report-types";
+import type { WishFilter } from "../types";
 
 export function useAdminConfig() {
   return useQuery({
@@ -20,14 +22,20 @@ export function useAdminConfig() {
   });
 }
 
-export function useAdminStats(days: number) {
-  return useQuery({ queryKey: ["admin", "stats", days], queryFn: () => getAdminStats(days) });
+export function useReport<K extends keyof Reports>(kind: K, from: string, to: string) {
+  return useQuery({
+    queryKey: ["admin", "insights", kind, from, to],
+    queryFn: () => getReport(kind, from, to),
+    retry: 1,
+    staleTime: 60_000,
+  });
 }
 
-export function useAdminWishes(q: string, page: number) {
+export function useAdminWishes(q: string, page: number, filter: WishFilter) {
   return useQuery({
-    queryKey: ["admin", "wishes", q, page],
-    queryFn: () => getAdminWishes(q, page),
+    queryKey: ["admin", "wishes", q, page, filter],
+    queryFn: () => getAdminWishes(q, page, filter),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -37,6 +45,7 @@ function useRefresh(): () => Promise<void> {
   return async () => {
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["admin", "config"] }),
+      qc.invalidateQueries({ queryKey: ["admin", "insights"] }),
       qc.invalidateQueries({ queryKey: ["site-config"] }),
     ]);
   };

@@ -65,7 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${appName}`,
     },
     description:
-      "Create beautiful, personalized, animated web pages for special occasions. Ready in seconds, remembered forever.",
+      "Create beautiful, personalized, animated web pages for special occasions. Ready in seconds, shared with one private link.",
     keywords: ["wishlet", "birthday wish", "anniversary", "personalized greeting", "digital card"],
     openGraph: {
       siteName: appName,

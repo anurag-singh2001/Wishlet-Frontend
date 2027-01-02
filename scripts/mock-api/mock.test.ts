@@ -31,7 +31,7 @@ test("custom is off by default and appears last when switched on", async () => {
 test("a festival is in the config only while active", async () => {
   assert.ok(!(await ids()).includes("newyear"));
   const on = await call("/__mock?festival=newyear");
-  assert.deepEqual(on.body, { custom: false, festival: "newyear", admin: true });
+  assert.deepEqual(on.body, { custom: false, festival: "newyear", admin: true, insights: "full" });
   const { body } = await call<SiteConfig>("/api/v1/config");
   assert.equal(body.activeFestival, "newyear");
   assert.ok(body.templates.some((t) => t.id === "newyear-midnight"));

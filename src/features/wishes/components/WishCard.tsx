@@ -10,8 +10,9 @@ import { insights } from "@/lib/insights";
 import { removeWishToken } from "@/lib/wish-tokens";
 import type { ListedWish } from "../types";
 import { occasionLabel, OCCASIONS } from "@/features/builder/lib/occasions";
-import { timeLeft } from "@/lib/expiry";
-import { ExpiryChip } from "./ExpiryChip";
+import { useWishEnd } from "../hooks/use-wish-end";
+import { isOver, saysGone, shownEnd } from "../lib/expiry-source";
+import { OpensUntil } from "@/features/keep/components/OpensUntil";
 import { ReactionsSummary } from "./ReactionsSummary";
 import { ReactionsSwitch } from "./ReactionsSwitch";
 import { WishThumb } from "./WishThumb";
@@ -21,6 +22,7 @@ interface WishCardProps {
   compact?: boolean;
   onGone: (slug: string) => void;
   onMore: (wish: ListedWish) => void;
+  onExpiryChanged: (slug: string, expiresAt: string) => void;
 }
 
 function formatDate(iso: string | undefined): string {
@@ -36,6 +38,7 @@ export function WishCard({
   compact = false,
   onGone,
   onMore,
+  onExpiryChanged,
 }: WishCardProps): React.ReactElement {
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -50,20 +53,13 @@ export function WishCard({
   const data = wish.summary ?? stats.data;
 
   useEffect(() => {
-    if (isError && ["FORBIDDEN", "NOT_FOUND", "EXPIRED"].includes(error.message)) {
-      removeWishToken(slug);
-      onGone(slug);
-    }
+    if (!isError) return;
+    // Only "ended" or "gone" forgets the token. A refusal just leaves the list.
+    if (saysGone(error)) removeWishToken(slug);
+    if (saysGone(error) || error.message === "FORBIDDEN") onGone(slug);
   }, [isError, error, slug, onGone]);
 
-  const expiresAt = wish.expiresAt ?? data?.expiresAt;
-  const passed = timeLeft(expiresAt).expired;
-  useEffect(() => {
-    if (passed) {
-      removeWishToken(slug);
-      onGone(slug);
-    }
-  }, [passed, slug, onGone]);
+  const end = useWishEnd(wish, stats.data);
 
   const name = wish.recipientName || "";
   const tint = OCCASIONS.find((o) => o.id === wish.occasion)?.tint ?? "#EEF0FF";
@@ -91,6 +87,8 @@ export function WishCard({
     }
   };
 
+  if (isOver(end)) return <></>;
+
   return (
     <Card as="li" className="flex gap-4 p-3.5 sm:flex-col sm:items-center sm:p-4">
       <WishThumb
@@ -105,7 +103,15 @@ export function WishCard({
           {name ? `For ${name}` : "Your wish"}
         </strong>
         {meta && <span className="truncate text-[13px] text-[#4B4766]">{meta}</span>}
-        <ExpiryChip expiresAt={expiresAt} />
+        <OpensUntil
+          slug={slug}
+          expiresAt={shownEnd(end)}
+          onChanged={(next) => onExpiryChanged(slug, next)}
+          onGone={() => {
+            removeWishToken(slug);
+            onGone(slug);
+          }}
+        />
         {opens !== undefined && (
           <span
             className={`flex items-center gap-1.5 text-[13px] font-bold ${

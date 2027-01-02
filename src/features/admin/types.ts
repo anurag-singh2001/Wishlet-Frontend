@@ -34,12 +34,7 @@ export interface AdminConfig {
   catalog: Catalog;
 }
 
-export interface AdminStats {
-  totals: { wishes: number; views: number; reactions: number; users: number };
-  perDay: { date: string; wishes: number }[];
-  perOccasion: { occasion: string; wishes: number }[];
-  perTemplate: { templateId: string; wishes: number }[];
-}
+export type WishFilter = "all" | "today" | "unopened" | "blocked";
 
 export interface AdminOwner {
   id: string;
@@ -55,6 +50,7 @@ export interface AdminWish {
   templateId: string;
   viewCount: number;
   createdAt: string;
+  expiresAt: string | null;
   owner: AdminOwner | null;
 }
 

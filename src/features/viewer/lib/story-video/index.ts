@@ -3,22 +3,28 @@ import { loadBrandFont, loadBrandIcon } from "./branding";
 import { FPS, KEYFRAME_EVERY, STAGE_COUNT, TOTAL_FRAMES } from "./config";
 import { drawFrame, type FrameScene } from "./draw-frame";
 import { canRenderStoryVideo, findEncoderConfig } from "./encoder-config";
-import { particleChoice } from "./effect-kind";
+import { particleChoice, particleScale } from "./effect-kind";
 import { createParticles } from "./particles";
 
 export { canRenderStoryVideo };
 
-async function fetchStages(
-  slug: string,
-): Promise<{ stages: ImageBitmap[]; occasion: string; effect: string | null }> {
+interface Stages {
+  stages: ImageBitmap[];
+  occasion: string;
+  effect: string | null;
+  amount: string | null;
+}
+
+async function fetchStages(slug: string): Promise<Stages> {
   const responses = await Promise.all(
     Array.from({ length: STAGE_COUNT }, (_, n) => fetch(`/w/${slug}/story?reveal=${n}`)),
   );
   if (responses.some((r) => !r.ok)) throw new Error("Could not create story frames");
   const occasion = decodeURIComponent(responses[0]?.headers.get("x-wishlet-occasion") ?? "");
   const effect = responses[0]?.headers.get("x-wishlet-effect") ?? null;
+  const amount = responses[0]?.headers.get("x-wishlet-amount") ?? null;
   const stages = await Promise.all(responses.map(async (r) => createImageBitmap(await r.blob())));
-  return { stages, occasion, effect };
+  return { stages, occasion, effect, amount };
 }
 
 const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
@@ -31,7 +37,7 @@ export async function renderStoryVideo(
   const config = await findEncoderConfig();
   if (!config) throw new Error("Video encoding is not supported");
   const { width, height } = config;
-  const [{ stages, occasion, effect }, font, icon] = await Promise.all([
+  const [{ stages, occasion, effect, amount }, font, icon] = await Promise.all([
     fetchStages(slug),
     loadBrandFont(),
     loadBrandIcon(),
@@ -50,7 +56,7 @@ export async function renderStoryVideo(
     height,
     stages,
     kind,
-    particles: createParticles(kind, custom),
+    particles: createParticles(kind, custom, particleScale(amount)),
     font,
     icon,
   };

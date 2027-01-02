@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { getUploadSignature, uploadImageFallback } from "@/lib/api";
 import { isUnauthorized, useSessionExpired } from "@/features/auth/use-session-expired";
 import { insights } from "@/lib/insights";
@@ -35,6 +35,8 @@ export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => 
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const onExpired = useSessionExpired();
+  /** Raised by `cancel`, so an upload started before it is ignored. */
+  const run = useRef(0);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
@@ -53,16 +55,19 @@ export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => 
       return;
     }
 
+    const mine = run.current;
     setIsUploading(true);
     try {
       const file = await compressImage(rawFile);
       const result =
         (await uploadDirect(file, rawFile.name)) ?? (await uploadImageFallback(file, rawFile.name));
+      if (mine !== run.current) return;
       updateState({
         photos: [result.url],
         ...(result.publicId ? { photoPublicId: result.publicId } : {}),
       });
     } catch (err: unknown) {
+      if (mine !== run.current) return;
       if (isUnauthorized(err)) {
         onExpired();
         return;
@@ -73,7 +78,7 @@ export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => 
       );
       console.error("Upload error:", err);
     } finally {
-      setIsUploading(false);
+      if (mine === run.current) setIsUploading(false);
       input.value = "";
     }
   };
@@ -83,5 +88,12 @@ export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => 
     setUploadError("");
   };
 
-  return { isUploading, uploadError, handleUpload, removePhoto };
+  /** The form was emptied: drop what is on its way. */
+  const cancel = (): void => {
+    run.current += 1;
+    setIsUploading(false);
+    setUploadError("");
+  };
+
+  return { isUploading, uploadError, handleUpload, removePhoto, cancel };
 }

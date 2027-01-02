@@ -31,7 +31,7 @@ localStorage.setItem(
 
 ## Switches
 
-`custom` and `festival` start off; `admin` starts on.
+`custom` and `festival` start off; `admin` starts on; `insights` starts as `full`.
 
 - At start: `MOCK_CUSTOM=1`, `MOCK_FESTIVAL=diwali|christmas|newyear|none`
   (bash: `MOCK_CUSTOM=1 npm run dev:mock`; PowerShell: `$env:MOCK_CUSTOM="1"; npm run dev:mock`).
@@ -39,6 +39,21 @@ localStorage.setItem(
 
 The Next server caches `/config` for 60 s, so server-rendered parts (branding, festival look)
 can lag behind a switch by a minute, plus one reload. Browser requests see it at once.
+
+## Admin reports
+
+The five `/api/v1/admin/insights/*` calls are worked out from made-up visits (`insights/`), so the
+screens agree with each other. Switch with <http://localhost:4001/__mock?insights=full|empty|tiny>,
+then reload the admin:
+
+- `full`: the last 30 days, about 2,300 visits. The 7 day range has an earlier period to compare
+  with; 30 and 90 days say when counting started.
+- `empty`: nothing counted yet.
+- `tiny`: 12 visitors, so no percentages are shown.
+
+Dates are checked as the backend does, and the reports need an admin. A festival counts the made-up
+visits inside its dates; `?festival=newyear` makes one live for the "Festival" range. The mock keeps
+no 5 minute cache. The wish list takes `filter=all|today|unopened|blocked`.
 
 ## Counting
 
@@ -50,4 +65,6 @@ site's `/api/e`, which forwards to `POST /api/v1/events` here. See what arrived 
 ## Keeping it in step
 
 `catalog.ts` is a copy of `backend/src/config/catalog.ts` (plus `custom`). Update both together.
+Sample "Make your own" wishes (`seed-custom.ts`) show every look choice, plus one saved without the newer ones.
+
 The mock does not rate limit or validate as strictly as the backend (for example `content.theme`).

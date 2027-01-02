@@ -29,46 +29,43 @@ interface TemplateFrameProps {
   title: string;
 }
 
+/** Only what needs a fresh page. The words and the look are sent to it as messages. */
 function buildSrc(p: TemplateFrameProps): string {
-  const q = new URLSearchParams({
-    t: p.templateId,
-    to: p.recipientName,
-    from: p.senderName,
-    msg: p.message,
-    occasion: p.occasion,
-  });
+  const q = new URLSearchParams({ t: p.templateId, occasion: p.occasion });
   // Inline data: photos (local upload fallback) are too long for a URL; preview without them.
   if (p.photo && !p.photo.startsWith("data:")) q.set("photo", p.photo);
   return `/preview?${q.toString()}`;
-}
-
-function withTheme(src: string, theme: string): string {
-  return theme ? `${src}&theme=${encodeURIComponent(theme)}` : src;
 }
 
 /** Non-interactive template preview rendered in a real 390x844 viewport via an iframe. */
 export function TemplateFrame(props: TemplateFrameProps): React.JSX.Element {
   const { width = VIEW_W, cover = false, alignTop = false, className, title } = props;
   const target = buildSrc(props);
-  const theme = props.theme ? JSON.stringify(props.theme) : "";
-  // `src` changes only with `target`; a new theme alone is sent to the open page as a message.
-  const [shown, setShown] = useState({ target, src: withTheme(target, theme) });
+  const content = JSON.stringify({
+    recipientName: props.recipientName,
+    senderName: props.senderName,
+    message: props.message,
+    theme: props.theme,
+  });
+  const [src, setSrc] = useState(target);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [loaded, setLoaded] = useState(false);
+  /** The address whose card is on the screen; a new frame is covered until it has drawn. */
+  const [drawn, setDrawn] = useState("");
   const boxRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
-    if (target === shown.target) return;
-    const id = setTimeout(() => setShown({ target, src: withTheme(target, theme) }), DEBOUNCE_MS);
+    if (target === src) return;
+    const id = setTimeout(() => setSrc(target), DEBOUNCE_MS);
     return () => clearTimeout(id);
-  }, [target, theme, shown.target]);
+  }, [target, src]);
 
   usePreviewLink({
     frameRef,
-    src: shown.src,
-    theme,
+    src,
+    content,
     playId: props.playId,
+    onDrawn: setDrawn,
     // Only a top-aligned cover crops the bottom of the page.
     visibleHeight: (): number | undefined => {
       const el = boxRef.current;
@@ -97,15 +94,15 @@ export function TemplateFrame(props: TemplateFrameProps): React.JSX.Element {
       className={`relative overflow-hidden bg-ground ${cover ? "h-full w-full" : ""} ${className ?? ""}`}
       style={cover ? undefined : { width, height: (width * VIEW_H) / VIEW_W }}
     >
-      {!loaded && <div className="absolute inset-0 animate-pulse bg-hairline/60" />}
+      {/* A new frame for a new page: changing `src` would add a browser history entry. */}
       <iframe
+        key={src}
         ref={frameRef}
-        src={shown.src}
+        src={src}
         title={title}
         aria-hidden="true"
         tabIndex={-1}
         loading="lazy"
-        onLoad={() => setLoaded(true)}
         className="pointer-events-none absolute left-0 top-0 border-0"
         style={{
           width: VIEW_W,
@@ -115,6 +112,11 @@ export function TemplateFrame(props: TemplateFrameProps): React.JSX.Element {
           visibility: cover && box.w === 0 ? "hidden" : undefined,
         }}
       />
+      {drawn !== src && (
+        <div className="absolute inset-0 bg-ground">
+          <div className="h-full animate-pulse bg-hairline/60 motion-reduce:animate-none" />
+        </div>
+      )}
     </div>
   );
 }

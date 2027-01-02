@@ -14,8 +14,13 @@ export function NativeBackButton(): null {
     let remove: (() => void) | undefined;
     void import("@capacitor/app").then(async ({ App }) => {
       const handle = await App.addListener("backButton", ({ canGoBack }) => {
-        if (canGoBack) window.history.back();
-        else void App.exitApp();
+        const leave = (): void => {
+          if (canGoBack) window.history.back();
+          else void App.exitApp();
+        };
+        // A page with unsaved edits may cancel this and call `leave` itself later.
+        const ask = new CustomEvent("wishlet:back", { cancelable: true, detail: leave });
+        if (window.dispatchEvent(ask)) leave();
       });
       if (cancelled) void handle.remove();
       else remove = () => void handle.remove();

@@ -1,11 +1,13 @@
 import { ImageResponse } from "next/og";
 import { getWish, type ApiWish } from "@/lib/api";
 import { CUSTOM_TEMPLATE, toSafeTheme } from "@/features/templates/custom/theme";
+import { closingLine } from "@/features/templates/custom/wording";
 import { getStoryCard } from "@/features/templates/story";
-import { getStoryFonts } from "@/features/templates/story/fonts";
+import { customFamilies, getStoryFonts } from "@/features/templates/story/fonts";
 import { loadHindiShaper } from "@/features/templates/story/hindi-shaper";
 import { loadStoryFonts, storyFontText } from "@/features/templates/story/load-fonts";
 import { loadStoryPhoto } from "@/features/templates/story/load-photo";
+import { loadWordMeasure } from "@/features/templates/story/word-measure";
 
 export const revalidate = 60;
 
@@ -27,15 +29,20 @@ export async function GET(
   const senderName = wish.content.senderName || "";
   const message = wish.content.message || "";
   const theme = wish.templateId === CUSTOM_TEMPLATE ? toSafeTheme(wish.content.theme) : undefined;
+  const closing = theme ? closingLine(theme) : "";
   const [fonts, photo] = await Promise.all([
     loadStoryFonts(
       getStoryFonts(wish.templateId, theme),
-      storyFontText(recipientName, senderName, message, theme?.title ?? ""),
+      storyFontText(recipientName, senderName, message, theme?.title ?? "", closing),
     ),
     loadStoryPhoto(wish.content.photos?.[0]),
   ]);
   const hindi =
-    theme && (await loadHindiShaper(fonts, theme.title, recipientName, senderName, message));
+    theme &&
+    (await loadHindiShaper(fonts, theme.title, recipientName, senderName, message, closing));
+  const face = theme && customFamilies(theme.font);
+  const measure =
+    face && (await loadWordMeasure(fonts, face.display.split(",")[0], face.weight, theme.font));
   return new ImageResponse(
     <Card
       recipientName={recipientName}
@@ -46,13 +53,17 @@ export async function GET(
       reveal={parsed}
       theme={theme}
       hindi={hindi}
+      measure={measure}
     />,
     {
       width: 1080,
       height: 1920,
       headers: {
         "x-wishlet-occasion": encodeURIComponent(wish.occasion),
-        ...(theme && { "x-wishlet-effect": theme.effect }),
+        ...(theme && {
+          "x-wishlet-effect": theme.effect,
+          "x-wishlet-amount": String(theme.amount),
+        }),
       },
       ...(fonts.length > 0 && { fonts }),
     },

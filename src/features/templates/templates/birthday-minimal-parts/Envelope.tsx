@@ -27,6 +27,8 @@ interface EnvelopeProps {
   colors?: EnvelopeColors;
   /** Focus ring classes that show up on the card's background. */
   ring?: string;
+  /** SVG drawn on the seal in place of the heart, centred on 160,128. */
+  sealArt?: React.ReactNode;
 }
 
 const FLAP = "M0 0H320L160 130Z";
@@ -38,6 +40,7 @@ export function Envelope({
   label = "Open your birthday wish",
   colors = BIRTHDAY_COLORS,
   ring = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-400 focus-visible:ring-offset-2",
+  sealArt,
 }: EnvelopeProps): React.JSX.Element {
   const reduce = useReducedMotion();
   return (
@@ -104,11 +107,13 @@ export function Envelope({
             stroke={colors.sealRing}
             strokeOpacity="0.55"
           />
-          <path
-            d="M160 140c-9-7-12-11-12-16a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 5-3 9-12 16Z"
-            fill={colors.sealIcon}
-            fillOpacity="0.85"
-          />
+          {sealArt ?? (
+            <path
+              d="M160 140c-9-7-12-11-12-16a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 5-3 9-12 16Z"
+              fill={colors.sealIcon}
+              fillOpacity="0.85"
+            />
+          )}
         </motion.g>
       </motion.svg>
     </button>

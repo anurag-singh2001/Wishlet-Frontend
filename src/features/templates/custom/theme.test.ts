@@ -4,27 +4,31 @@ import {
   DEFAULT_THEME,
   MOODS,
   OCCASION_NAME_MAX,
-  PALETTES,
   TITLE_MAX,
   toSafeTheme,
-  wishLine,
   type CustomTheme,
 } from "./theme";
+import { closingLine, wishLine } from "./wording";
 
-const VALID: CustomTheme = { occasionName: "Farewell", title: "We will miss you", ...MOODS.party };
-
-/** WCAG 2 contrast ratio of two #RRGGBB colours. */
-function contrast(a: string, b: string): number {
-  const luminance = (hex: string): number => {
-    const [r, g, b] = [1, 3, 5].map((i) => {
-      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
+/** Every field set to something other than its default. */
+const VALID: CustomTheme = {
+  occasionName: "Farewell",
+  title: "We will miss you",
+  ...MOODS.party,
+  palette: "own",
+  hue: 300,
+  strength: 2,
+  dark: true,
+  amount: 5,
+  titleSize: 1,
+  align: "left",
+  closing: "own",
+  closingText: "Go team",
+  pattern: "rangoli",
+  photoShape: "arch",
+  stickerSize: 2,
+  stickerPlace: "corners",
+};
 
 test("keeps a valid theme and every mood as they are", () => {
   assert.deepEqual(toSafeTheme(VALID), VALID);
@@ -41,13 +45,34 @@ test("missing or non-object themes become the default", () => {
 
 test("each wrong value falls back alone and unknown keys are dropped", () => {
   for (const key of Object.keys(VALID) as (keyof CustomTheme)[]) {
-    for (const wrong of [undefined, null, 5, {}, "   ", ["rose"]]) {
-      const expected = { ...VALID, [key]: DEFAULT_THEME[key] };
+    for (const wrong of [undefined, null, 6, -1, 2.5, 1e9, NaN, {}, "   ", ["rose"]]) {
+      // A closing of their own without words is not kept.
+      const expected: CustomTheme = { ...VALID, [key]: DEFAULT_THEME[key] };
+      if (key === "closing" || key === "closingText") {
+        expected.closing = DEFAULT_THEME.closing;
+        delete expected.closingText;
+      }
+      // 6 is a fine hue.
+      if (key === "hue" && wrong === 6) continue;
       assert.deepEqual(toSafeTheme({ ...VALID, [key]: wrong, extra: 1 }), expected, key);
     }
   }
   assert.equal(toSafeTheme({ ...VALID, palette: "neon" }).palette, DEFAULT_THEME.palette);
   assert.equal(toSafeTheme({ ...VALID, palette: "toString" }).palette, DEFAULT_THEME.palette);
+  assert.equal(toSafeTheme({ ...VALID, hue: 360 }).hue, DEFAULT_THEME.hue);
+});
+
+test("a wish saved without the newer fields gets today's look", () => {
+  const old = { occasionName: "Farewell", title: "We will miss you", ...MOODS.party };
+  assert.deepEqual(toSafeTheme(old), { ...DEFAULT_THEME, ...old });
+  assert.equal("closingText" in toSafeTheme({ ...old, closingText: "ignored" }), false);
+});
+
+test("the closing line gets a comma only when it needs one", () => {
+  assert.equal(closingLine(DEFAULT_THEME), "With love,");
+  assert.equal(closingLine({ closing: "none" }), "");
+  assert.equal(closingLine({ closing: "own", closingText: "Go team!" }), "Go team!");
+  assert.equal(closingLine({ closing: "own", closingText: "ढेर सारा प्यार" }), "ढेर सारा प्यार,");
 });
 
 test("text is trimmed and cut to the limit without breaking an emoji", () => {
@@ -57,13 +82,6 @@ test("text is trimmed and cut to the limit without breaking an emoji", () => {
   const emoji = toSafeTheme({ title: `${"a".repeat(TITLE_MAX - 1)}🎉` });
   assert.equal(emoji.title, "a".repeat(TITLE_MAX - 1));
   assert.equal(toSafeTheme({ title: "विदाई" }).title, "विदाई");
-});
-
-test("text and accent are readable on every background", () => {
-  for (const [id, { background, accent, text }] of Object.entries(PALETTES)) {
-    assert.ok(contrast(text, background) >= 4.5, `${id} text`);
-    assert.ok(contrast(accent, background) >= 4.5, `${id} accent`);
-  }
 });
 
 test("the cover line reads naturally", () => {

@@ -2,12 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Clock, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useToast } from "@/components/ui";
 import { TemplateFrame } from "@/features/templates/components/TemplateFrame";
 import { useReactionsSetting } from "@/features/wishes/hooks/use-reactions-setting";
-import { getWishToken } from "@/lib/wish-tokens";
-import { msLeft, timeLeft, useNow } from "@/lib/expiry";
+import { getWishToken, removeWishToken } from "@/lib/wish-tokens";
+import { OpensUntil } from "@/features/keep/components/OpensUntil";
 import { useDeleteWish } from "../hooks/use-delete-wish";
 import { DeleteWishSheet } from "./DeleteWishSheet";
 import { SaveToAccount } from "./SaveToAccount";
@@ -28,13 +28,6 @@ interface SuccessScreenProps {
 const LINK =
   "flex h-11 items-center justify-center rounded-control text-[15px] font-bold text-brand focus-visible:outline-2 focus-visible:outline-brand";
 
-function expiryClock(expiresAt: string, now: number): string {
-  const d = new Date(expiresAt);
-  const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(d);
-  const sameDay = d.toDateString() === new Date(now).toDateString();
-  return `${time} ${sameDay ? "today" : "tomorrow"}`;
-}
-
 export function SuccessScreen({
   url,
   slug,
@@ -49,7 +42,9 @@ export function SuccessScreen({
     toast("Wish deleted");
     onDeleted();
   });
-  const now = useNow();
+  // Always the server's answer, never our own estimate.
+  const [ends, setEnds] = useState(expiresAt);
+  const [lost, setLost] = useState(false);
   const reactions = useReactionsSetting(slug, getWishToken(slug), state.reactionsEnabled !== false);
   const name = state.recipientName.trim();
   const group = state.audience === "group";
@@ -86,12 +81,22 @@ export function SuccessScreen({
         <p className="text-[15px] leading-normal text-[#4B4766]">
           Only people you send the link to can open it.
         </p>
-        {expiresAt && now !== null && (msLeft(expiresAt, now) ?? 0) > 0 && (
-          <p className="flex items-center justify-center gap-1.5 text-[13px] text-[#4B4766]">
-            <Clock size={15} aria-hidden="true" />
-            Link expires in {timeLeft(expiresAt, now).label.replace(" left", "")} · at{" "}
-            {expiryClock(expiresAt, now)}
+        {lost ? (
+          <p role="status" className="text-[13px] font-bold text-[#8A4B00]">
+            This wish has ended or was removed, so its link no longer opens.
           </p>
+        ) : (
+          <OpensUntil
+            slug={slug}
+            expiresAt={ends}
+            added={{ photo: state.photos.length > 0, voice: Boolean(state.voice) }}
+            onChanged={setEnds}
+            onGone={() => {
+              removeWishToken(slug);
+              setLost(true);
+            }}
+            className="justify-center"
+          />
         )}
         <p className="flex items-center justify-center text-[13px] text-[#4B4766]">
           {reactions.enabled ? "Recipients can react" : "Reactions are off"} ·

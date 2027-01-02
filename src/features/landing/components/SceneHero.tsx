@@ -65,6 +65,9 @@ export function SceneHero({
               {hero.ctaLabel}
             </Button>
           </span>
+          <p className="mt-3 text-sm" style={{ color: scene.softText }}>
+            You choose how long it stays, up to 90 days
+          </p>
         </div>
         <PlantedPhone festivalId={pack.id} />
       </div>
