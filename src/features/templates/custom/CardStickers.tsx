@@ -50,7 +50,7 @@ export function CardStickers({
   return (
     <>
       {art.map((sticker, i) => (
-        <span key={i} className={`pointer-events-none absolute z-10 flex ${CORNERS[i]}`}>
+        <span key={i} data-part="stickers" className={`absolute z-10 flex ${CORNERS[i]}`}>
           {sticker}
         </span>
       ))}

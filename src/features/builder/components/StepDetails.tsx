@@ -17,6 +17,8 @@ interface StepDetailsProps {
   update: (updates: Partial<BuilderState>) => void;
   /** Held above this step, so an upload carries on if the step is left. */
   uploads: Uploads;
+  /** Shown under the photo. */
+  photoExtra?: React.ReactNode;
 }
 
 export function StepDetails({
@@ -24,6 +26,7 @@ export function StepDetails({
   errors,
   update,
   uploads,
+  photoExtra,
 }: StepDetailsProps): React.ReactElement {
   const { isUploading, uploadError, handleUpload, removePhoto } = uploads.photo;
 
@@ -68,6 +71,7 @@ export function StepDetails({
         onUpload={handleUpload}
         onRemove={removePhoto}
       />
+      {photoExtra}
       <VoiceField recorder={uploads.voice} />
       <ReactionsToggle
         enabled={state.reactionsEnabled ?? true}

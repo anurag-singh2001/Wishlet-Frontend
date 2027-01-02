@@ -26,6 +26,8 @@ interface CustomWish {
   playId: number;
   playOpening: () => void;
   errors: Partial<Record<TextField, string>>;
+  /** Raised each time Next finds the heading empty. */
+  titleMissed: number;
   /** True when the field is filled in, or the wish is not a custom one. Otherwise shows an error. */
   check: (field: TextField) => boolean;
 }
@@ -43,6 +45,7 @@ export function useCustomWish({
   const [missing, setMissing] = useState<TextField | null>(null);
   const [handled, setHandled] = useState(false);
   const [playId, setPlayId] = useState(0);
+  const [titleMissed, setTitleMissed] = useState(0);
 
   // The site config arrives after the first render, so the link is followed once it is here.
   if (requested && !handled) {
@@ -56,10 +59,12 @@ export function useCustomWish({
     setTheme: (next) => update({ theme: next }),
     playId,
     playOpening: () => setPlayId((id) => id + 1),
+    titleMissed,
     errors: missing && !theme[missing].trim() ? { [missing]: MISSING[missing] } : {},
     check: (field) => {
       const ok = !active || theme[field].trim() !== "";
       setMissing(ok ? null : field);
+      if (!ok && field === "title") setTitleMissed((n) => n + 1);
       return ok;
     },
   };

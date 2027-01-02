@@ -111,13 +111,14 @@ export default function CustomCanvasTemplate({
             }`}
           >
             {theme.stickerPlace !== "corners" && (
-              <motion.div variants={item} className="mb-6">
+              <motion.div variants={item} data-part="stickers" className="mb-6">
                 <CardStickers theme={theme} colours={colours} />
               </motion.div>
             )}
             <motion.h1
               variants={item}
               ref={titleRef}
+              data-part="heading"
               tabIndex={-1}
               className={`w-full text-balance break-words focus:outline-none ${font.titleClass}`}
               style={
@@ -141,6 +142,7 @@ export default function CustomCanvasTemplate({
             {photo && (
               <motion.div
                 variants={item}
+                data-part="photo"
                 className={`mt-9 w-full max-w-xs self-center shadow-xl ${shape.frame}`}
                 style={{ backgroundColor: dark ? soft : "#FFFFFF" }}
               >
@@ -158,7 +160,7 @@ export default function CustomCanvasTemplate({
               {message}
             </motion.p>
             {senderName && (
-              <motion.div variants={item} className="mt-10 w-full">
+              <motion.div variants={item} data-part="closing" className="mt-10 w-full">
                 {closing && <p className="mb-1 break-words text-sm">{closing}</p>}
                 <p
                   ref={fitSender}

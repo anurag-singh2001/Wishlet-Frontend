@@ -34,6 +34,8 @@ async function uploadDirect(
 export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => void) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  /** The chosen file of the photo on the card, kept on this device for "Match my photo". */
+  const [file, setFile] = useState<File | null>(null);
   const onExpired = useSessionExpired();
   /** Raised by `cancel`, so an upload started before it is ignored. */
   const run = useRef(0);
@@ -58,10 +60,12 @@ export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => 
     const mine = run.current;
     setIsUploading(true);
     try {
-      const file = await compressImage(rawFile);
+      const small = await compressImage(rawFile);
       const result =
-        (await uploadDirect(file, rawFile.name)) ?? (await uploadImageFallback(file, rawFile.name));
+        (await uploadDirect(small, rawFile.name)) ??
+        (await uploadImageFallback(small, rawFile.name));
       if (mine !== run.current) return;
+      setFile(rawFile);
       updateState({
         photos: [result.url],
         ...(result.publicId ? { photoPublicId: result.publicId } : {}),
@@ -85,6 +89,7 @@ export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => 
 
   const removePhoto = () => {
     updateState({ photos: [], photoPublicId: undefined });
+    setFile(null);
     setUploadError("");
   };
 
@@ -93,7 +98,8 @@ export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => 
     run.current += 1;
     setIsUploading(false);
     setUploadError("");
+    setFile(null);
   };
 
-  return { isUploading, uploadError, handleUpload, removePhoto, cancel };
+  return { file, isUploading, uploadError, handleUpload, removePhoto, cancel };
 }

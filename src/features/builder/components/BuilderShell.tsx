@@ -6,10 +6,13 @@ import { Button, Sheet, Skeleton } from "@/components/ui";
 import { trackCreateWishStarted } from "@/lib/analytics";
 import { AnnouncementBanner } from "@/features/site-config/components/AnnouncementBanner";
 import { useBuilderFlow } from "../hooks/use-builder-flow";
+import { usePanel } from "../hooks/use-panel";
 import type { BuilderStep } from "../types";
 import { BuilderFooter } from "./BuilderFooter";
 import { BuilderHeader } from "./BuilderHeader";
 import { LivePreview } from "./LivePreview";
+import { MatchPhoto } from "./MatchPhoto";
+import { PreviewAside } from "./PreviewAside";
 import { StepDesign } from "./StepDesign";
 import { StepDetails } from "./StepDetails";
 import { StepOccasion } from "./StepOccasion";
@@ -31,6 +34,7 @@ export function BuilderShell(): React.ReactElement {
   const { state, step, custom, maker, created, update, reset } = flow;
   const [previewOpen, setPreviewOpen] = useState(false);
   const customStep = custom.active && step === 2;
+  const panel = usePanel({ titleMissed: custom.titleMissed, playOpening: custom.playOpening });
   // Only the last step waits: its button is the one that creates the wish.
   const uploading = step === 3 && flow.uploads.busy;
 
@@ -83,8 +87,9 @@ export function BuilderShell(): React.ReactElement {
               theme={custom.theme}
               error={custom.errors.title}
               onTheme={custom.setTheme}
+              panel={panel}
               playId={custom.playId}
-              onPlay={custom.playOpening}
+              onOpening={custom.playOpening}
             />
           ) : step === 2 ? (
             <StepDesign
@@ -101,6 +106,15 @@ export function BuilderShell(): React.ReactElement {
                 errors={flow.errors}
                 update={update}
                 uploads={flow.uploads}
+                photoExtra={
+                  custom.active && state.photos[0] ? (
+                    <MatchPhoto
+                      file={flow.uploads.photo.file}
+                      theme={custom.theme}
+                      onTheme={custom.setTheme}
+                    />
+                  ) : null
+                }
               />
             </div>
           )}
@@ -118,12 +132,18 @@ export function BuilderShell(): React.ReactElement {
           disabled={uploading}
           onNext={flow.goNext}
           onStartAgain={flow.restored ? reset : undefined}
+          // The tweaks panel has its own "Start again", which only resets the look.
+          startAgainLabel={customStep ? "Start a new wish" : undefined}
+          compact={customStep}
         />
       </div>
 
-      <aside className="hidden flex-1 items-center justify-center bg-brand-soft p-8 lg:flex">
-        <LivePreview state={state} playId={custom.playId} />
-      </aside>
+      <PreviewAside
+        state={state}
+        playId={custom.playId}
+        panel={customStep ? panel.link : undefined}
+        onPlay={panel.play}
+      />
 
       <Sheet open={previewOpen} onClose={() => setPreviewOpen(false)} title="Preview">
         <div className="h-[70dvh]">

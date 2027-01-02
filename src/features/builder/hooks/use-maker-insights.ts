@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, type FormEvent } from "react";
 import { insights } from "@/lib/insights";
-import type { EventName } from "@/lib/insights/contract";
+import type { EventName, Props } from "@/lib/insights/contract";
 import { DEFAULT_KEEP } from "@/features/keep/lib/keep-for";
+import { changedChoices } from "../lib/changed-choices";
+import { wishTheme } from "../lib/custom-wish";
 import { suggestionsFor } from "../lib/message-suggestions";
 import type { BuilderState } from "../types";
 
@@ -34,7 +36,7 @@ export function useMakerInsights(state: BuilderState): MakerInsights {
   }, []);
 
   const track = useCallback(
-    (name: EventName, extra: Record<string, string | boolean> = {}): void => {
+    (name: EventName, extra: Props = {}): void => {
       insights.track(name, { occasion, templateId, ...extra });
     },
     [occasion, templateId],
@@ -63,7 +65,10 @@ export function useMakerInsights(state: BuilderState): MakerInsights {
     detailsBack: () => track("details_back"),
     wordsDone: () => {
       const ideas = suggestionsFor(occasion, state.theme?.occasionName);
+      // The state's own theme: the safe one drops `baseLook`.
+      const theme = wishTheme(state) && state.theme;
       track("words_done", {
+        ...(theme && { changed: changedChoices(theme) }),
         suggested: ideas.some((s) => s.text === state.message),
         // The choice only, never the date.
         keep: (state.keep ?? DEFAULT_KEEP).choice,

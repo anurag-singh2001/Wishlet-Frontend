@@ -19,7 +19,13 @@ export interface BuilderState {
   /** Recipients may react to the wish (default true). */
   reactionsEnabled?: boolean;
   /** Look of a "Make your own" wish, as typed so far (see `wishTheme` for the safe one). */
-  theme?: CustomTheme;
+  theme?: BuilderTheme;
+}
+
+/** The theme while it is being made. `baseLook` stays on this device. */
+export interface BuilderTheme extends CustomTheme {
+  /** Which starting look was applied: "start" or a quick choice's id. */
+  baseLook?: string;
 }
 
 export interface VoiceClip {

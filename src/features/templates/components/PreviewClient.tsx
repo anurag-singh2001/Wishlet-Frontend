@@ -5,6 +5,7 @@ import React, { useEffect, useState, useSyncExternalStore } from "react";
 import {
   PREVIEW_CONTENT,
   PREVIEW_DRAWN,
+  PREVIEW_END,
   PREVIEW_PLAY,
   PREVIEW_READY,
   readPreviewContent,
@@ -12,6 +13,8 @@ import {
   type PreviewContent,
 } from "./preview-messages";
 import { TemplateRenderer } from "./TemplateRenderer";
+import { usePreviewPanel } from "./use-preview-panel";
+import { SAMPLE_PHOTO } from "../custom/sample-photo";
 
 const OPEN_AFTER_MS = 1500;
 
@@ -37,6 +40,7 @@ export function PreviewClient(): React.JSX.Element | null {
   // The words and the look arrive as messages, so the card changes without reloading.
   const [sent, setSent] = useState<PreviewContent | null>(null);
   const [play, setPlay] = useState<{ id: number; height?: number } | null>(null);
+  const panelOn = usePreviewPanel();
   useEffect(() => {
     if (window.parent === window) return;
     const onMessage = (event: MessageEvent<unknown>): void => {
@@ -45,6 +49,8 @@ export function PreviewClient(): React.JSX.Element | null {
         const content = readPreviewContent(message.content);
         if (content) setSent(content);
       }
+      // The card is drawn again without its cover.
+      if (message?.type === PREVIEW_END) setPlay(null);
       if (message?.type === PREVIEW_PLAY && message.play !== undefined) {
         setSent((prev) => prev && { ...prev, theme: message.theme });
         setPlay({ id: message.play, height: message.height });
@@ -68,7 +74,7 @@ export function PreviewClient(): React.JSX.Element | null {
         senderName: sent?.senderName ?? "",
         message: sent?.message ?? "",
         occasion: sp.get("occasion") ?? "birthday",
-        photos: photo ? [photo] : [],
+        photos: photo ? [photo] : panelOn ? [SAMPLE_PHOTO] : [],
         content: sent?.theme ? { theme: sent.theme } : {},
         autoOpen: !play,
         previewCover: play ? { openAfterMs: OPEN_AFTER_MS, height: play.height } : undefined,

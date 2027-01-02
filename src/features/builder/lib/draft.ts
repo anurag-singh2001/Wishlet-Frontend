@@ -1,6 +1,7 @@
-import { toSafeTheme, type CustomTheme } from "@/features/templates/custom/theme";
+import { toSafeTheme } from "@/features/templates/custom/theme";
 import { normalizeKeep } from "@/features/keep/lib/keep-for";
-import type { BuilderState, BuilderStep, VoiceClip } from "../types";
+import type { BuilderState, BuilderStep, BuilderTheme, VoiceClip } from "../types";
+import { isBaseLook } from "./custom-wish";
 
 const VERSION = 1;
 export const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -36,12 +37,18 @@ function readVoice(value: unknown): VoiceClip | undefined {
 }
 
 /** Text is kept as typed, even when empty. */
-function readTheme(value: unknown): CustomTheme | undefined {
+function readTheme(value: unknown): BuilderTheme | undefined {
   if (!isRecord(value)) return undefined;
+  const safe = toSafeTheme(value);
+  const closingText = text(value.closingText, 100);
   return {
-    ...toSafeTheme(value),
+    ...safe,
     occasionName: text(value.occasionName, 100),
     title: text(value.title, 100),
+    // "Write my own" is kept while it is still empty, and so are its words under another choice.
+    ...(value.closing === "own" && { closing: "own" as const }),
+    ...(closingText && { closingText }),
+    ...(isBaseLook(value.baseLook) && { baseLook: value.baseLook }),
   };
 }
 
