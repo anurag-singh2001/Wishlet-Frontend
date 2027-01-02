@@ -5,9 +5,11 @@ import type { TemplateProps } from "../types";
 interface TemplateRendererProps {
   templateId: string;
   props: TemplateProps;
+  /** Rendered next to the template, so it mounts only once the template has loaded. */
+  whenDrawn?: React.ReactNode;
 }
 
-export function TemplateRenderer({ templateId, props }: TemplateRendererProps) {
+export function TemplateRenderer({ templateId, props, whenDrawn }: TemplateRendererProps) {
   const templateConfig = templateRegistry[templateId];
 
   if (!templateConfig) {
@@ -17,6 +19,7 @@ export function TemplateRenderer({ templateId, props }: TemplateRendererProps) {
           <h2 className="text-2xl font-bold text-slate-800 mb-2">Template Not Found</h2>
           <p>The template &quot;{templateId}&quot; could not be loaded.</p>
         </div>
+        {whenDrawn}
       </div>
     );
   }
@@ -32,6 +35,7 @@ export function TemplateRenderer({ templateId, props }: TemplateRendererProps) {
       }
     >
       <TemplateComponent {...props} />
+      {whenDrawn}
     </Suspense>
   );
 }

@@ -1,33 +1,28 @@
 import React from "react";
+import { TABS, tabForKey, type Tab } from "../../lib/panel-tabs";
 
-export const TABS = ["Mood", "Colours", "Effect", "Font", "Extras"] as const;
-export type Tab = (typeof TABS)[number];
-
-export const tabId = (tab: Tab): string => `b-tab-${tab.toLowerCase()}`;
 export const PANEL_ID = "b-look-panel";
+export const tabId = (tab: Tab): string => `b-tab-${tab.toLowerCase()}`;
 
 interface CustomiseTabsProps {
   value: Tab;
   onChange: (tab: Tab) => void;
 }
 
-const STEP: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
-
 export function CustomiseTabs({ value, onChange }: CustomiseTabsProps): React.ReactElement {
   const onKeyDown = (e: React.KeyboardEvent): void => {
-    const step = STEP[e.key];
-    if (!step) return;
+    const next = tabForKey(value, e.key);
+    if (!next) return;
     e.preventDefault();
-    const next = TABS[(TABS.indexOf(value) + step + TABS.length) % TABS.length];
     onChange(next);
     document.getElementById(tabId(next))?.focus();
   };
   return (
     <div
       role="tablist"
-      aria-label="Look"
+      aria-label="Tweaks"
       onKeyDown={onKeyDown}
-      className="flex border-b border-hairline"
+      className="flex flex-none border-b border-hairline px-2"
     >
       {TABS.map((tab) => (
         <button
@@ -39,7 +34,7 @@ export function CustomiseTabs({ value, onChange }: CustomiseTabsProps): React.Re
           aria-controls={PANEL_ID}
           tabIndex={tab === value ? 0 : -1}
           onClick={() => onChange(tab)}
-          className={`-mb-px min-h-11 flex-1 border-b-[3px] text-sm font-bold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${
+          className={`-mb-px min-h-[46px] min-w-11 flex-auto border-b-[3px] px-1 text-sm font-bold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${
             tab === value ? "border-brand text-brand" : "border-transparent text-muted"
           }`}
         >

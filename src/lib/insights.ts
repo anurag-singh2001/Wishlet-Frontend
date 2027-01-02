@@ -70,6 +70,7 @@ export const insights = {
   signedOut: (): void => run((t) => t.signedOut()),
   optOut: (): void => run((t) => t.optOut()),
   makerWanted: (): void => run((t) => t.makerWanted()),
+  designRestored: (props: Props): void => run((t) => t.designRestored(props)),
   track: (name: EventName, props?: Props): void => run((t) => t.track(name, props)),
   shared: (method: ShareMethod): void => run((t) => t.track("wish_shared", { method })),
   problem: (kind: ProblemKind): void => run((t) => t.track("problem", { kind })),

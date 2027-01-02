@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { getUploadSignature, uploadImageFallback } from "@/lib/api";
 import { isUnauthorized, useSessionExpired } from "@/features/auth/use-session-expired";
 import { insights } from "@/lib/insights";
@@ -34,7 +34,11 @@ async function uploadDirect(
 export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => void) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  /** The chosen file of the photo on the card, kept on this device for "Match my photo". */
+  const [file, setFile] = useState<File | null>(null);
   const onExpired = useSessionExpired();
+  /** Raised by `cancel`, so an upload started before it is ignored. */
+  const run = useRef(0);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
@@ -53,16 +57,21 @@ export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => 
       return;
     }
 
+    const mine = run.current;
     setIsUploading(true);
     try {
-      const file = await compressImage(rawFile);
+      const small = await compressImage(rawFile);
       const result =
-        (await uploadDirect(file, rawFile.name)) ?? (await uploadImageFallback(file, rawFile.name));
+        (await uploadDirect(small, rawFile.name)) ??
+        (await uploadImageFallback(small, rawFile.name));
+      if (mine !== run.current) return;
+      setFile(rawFile);
       updateState({
         photos: [result.url],
         ...(result.publicId ? { photoPublicId: result.publicId } : {}),
       });
     } catch (err: unknown) {
+      if (mine !== run.current) return;
       if (isUnauthorized(err)) {
         onExpired();
         return;
@@ -73,15 +82,24 @@ export function usePhotoUpload(updateState: (updates: Partial<BuilderState>) => 
       );
       console.error("Upload error:", err);
     } finally {
-      setIsUploading(false);
+      if (mine === run.current) setIsUploading(false);
       input.value = "";
     }
   };
 
   const removePhoto = () => {
     updateState({ photos: [], photoPublicId: undefined });
+    setFile(null);
     setUploadError("");
   };
 
-  return { isUploading, uploadError, handleUpload, removePhoto };
+  /** The form was emptied: drop what is on its way. */
+  const cancel = (): void => {
+    run.current += 1;
+    setIsUploading(false);
+    setUploadError("");
+    setFile(null);
+  };
+
+  return { file, isUploading, uploadError, handleUpload, removePhoto, cancel };
 }

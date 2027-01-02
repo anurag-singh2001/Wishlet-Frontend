@@ -4,6 +4,7 @@ import { HttpError, send, type Route } from "./http";
 import { accountRoutes } from "./routes/account";
 import { adminRoutes } from "./routes/admin";
 import { eventRoutes } from "./routes/events";
+import { insightRoutes } from "./routes/insights";
 import { publicRoutes } from "./routes/public";
 import { uploadRoutes } from "./routes/uploads";
 import { wishRoutes } from "./routes/wishes";
@@ -15,6 +16,7 @@ const ROUTES: Route[] = [
   ...wishRoutes,
   ...uploadRoutes,
   ...adminRoutes,
+  ...insightRoutes,
   ...eventRoutes,
 ];
 

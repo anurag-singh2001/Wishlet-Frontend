@@ -11,6 +11,7 @@ import { describeSignInError } from "./auth-errors";
 import { nativeGoogleSignIn, nativeGoogleSignOut } from "@/lib/native/google-signin";
 import { listOwnedWishes } from "@/lib/wish-tokens";
 import { sessionReducer } from "./session-state";
+import { clearDraft } from "@/features/builder/lib/draft-storage";
 import { AuthContext, type AuthContextValue } from "./use-auth";
 
 export function AuthProvider({ children }: { children: React.ReactNode }): React.ReactElement {
@@ -56,6 +57,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
         const session = await signInWithGoogle(credential);
         saveSession(session);
         queryClient.removeQueries({ queryKey: ["admin"] });
+        // Whatever the last account loaded must be gone before this one is shown.
+        queryClient.removeQueries({ queryKey: ["my-wishes"] });
         dispatch({ type: "signedIn", session });
         loadMe(session.token, false);
         let claimed = 0;
@@ -105,11 +108,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
 
   const signOut = useCallback((): void => {
     clearSession();
+    clearDraft();
     window.google?.accounts.id.disableAutoSelect();
     if (Capacitor.isNativePlatform()) void nativeGoogleSignOut();
     dispatch({ type: "signedOut" });
     queryClient.removeQueries({ queryKey: ["admin"] });
-    void queryClient.invalidateQueries({ queryKey: ["my-wishes"] });
+    // Removed, not only refreshed: the next account must not see this list.
+    queryClient.removeQueries({ queryKey: ["my-wishes"] });
     toast("Signed out");
   }, [queryClient, toast]);
 
@@ -136,6 +141,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
     clearSession();
     dispatch({ type: "signedOut" });
     queryClient.removeQueries({ queryKey: ["admin"] });
+    queryClient.removeQueries({ queryKey: ["my-wishes"] });
     toast("Please sign in again");
   }, [queryClient, toast]);
 

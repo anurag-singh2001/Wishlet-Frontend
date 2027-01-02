@@ -9,7 +9,7 @@ import { Footer } from "@/features/landing/components/Footer";
 export const metadata = {
   title: "Wishlet - Send an experience",
   description:
-    "Create beautiful, personalized, animated web pages for the people you care about. Ready in seconds, remembered forever.",
+    "Create beautiful, personalized, animated web pages for the people you care about. Ready in seconds, shared with one private link.",
 };
 
 export default function Home(): React.JSX.Element {

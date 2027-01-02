@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_THEME, MOODS, toSafeTheme } from "@/features/templates/custom/theme";
+import { DEFAULT_THEME, toSafeTheme } from "@/features/templates/custom/theme";
+import { PANEL_MOODS } from "./panel-moods";
 import {
   applyQuickChoice,
   currentMood,
@@ -22,7 +23,7 @@ test("a quick choice sets the name, heading and look", () => {
 });
 
 test("a quick choice keeps a heading the user typed, and their look", () => {
-  const mine = { ...newCustomTheme(), title: "Bon voyage", ...MOODS.party };
+  const mine = { ...newCustomTheme(), title: "Bon voyage", ...PANEL_MOODS.party };
   const theme = applyQuickChoice(mine, QUICK_CHOICES[0]);
   assert.equal(theme.title, "Bon voyage");
   assert.equal(currentMood(theme), "party");
@@ -47,19 +48,21 @@ test("surprise always changes the colours and keeps the words", () => {
     assert.notEqual(next.palette, theme.palette);
     assert.equal(next.title, "Hi");
     assert.equal(next.occasionName, "Holi");
-    assert.deepEqual(toSafeTheme(next), next);
+    assert.deepEqual({ ...toSafeTheme(next), baseLook: next.baseLook }, next);
     theme = next;
   }
   for (const r of [0, 0.999, 1]) {
     const next = surpriseLook(theme, () => r);
-    assert.deepEqual(toSafeTheme(next), next);
+    assert.deepEqual({ ...toSafeTheme(next), baseLook: next.baseLook }, next);
   }
 });
 
 test("every surprise value is allowed, and fields mix within a look", () => {
   for (const base of SURPRISE_LOOKS) {
-    for (const key of Object.keys(base) as (keyof typeof base)[]) {
-      for (const value of base[key]) {
+    const { hues, dark, ...lists } = base;
+    assert.ok(hues[0] <= hues[1] && typeof dark === "boolean");
+    for (const key of Object.keys(lists) as (keyof typeof lists)[]) {
+      for (const value of lists[key]) {
         assert.equal(toSafeTheme({ [key]: value })[key], value);
       }
     }

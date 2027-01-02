@@ -1,8 +1,9 @@
 import React from "react";
 import { Field, Input, Textarea } from "@/components/ui";
-import { usePhotoUpload } from "../hooks/use-photo-upload";
+import { KeepForField } from "@/features/keep/components/KeepForField";
+import { DEFAULT_KEEP } from "@/features/keep/lib/keep-for";
 import { MESSAGE_MAX, type DetailErrors } from "../lib/validation";
-import { useVoiceRecorder } from "../hooks/use-voice-recorder";
+import type { Uploads } from "../hooks/use-uploads";
 import { AudienceField } from "./AudienceField";
 import { MessageSuggestions } from "./MessageSuggestions";
 import { PhotoField } from "./PhotoField";
@@ -14,19 +15,20 @@ interface StepDetailsProps {
   state: BuilderState;
   errors: DetailErrors;
   update: (updates: Partial<BuilderState>) => void;
-  onUploadingChange: (uploading: boolean) => void;
+  /** Held above this step, so an upload carries on if the step is left. */
+  uploads: Uploads;
+  /** Shown under the photo. */
+  photoExtra?: React.ReactNode;
 }
 
 export function StepDetails({
   state,
   errors,
   update,
-  onUploadingChange,
+  uploads,
+  photoExtra,
 }: StepDetailsProps): React.ReactElement {
-  const { isUploading, uploadError, handleUpload, removePhoto } = usePhotoUpload(update);
-  const voice = useVoiceRecorder(update);
-  const busy = isUploading || voice.busy;
-  React.useEffect(() => onUploadingChange(busy), [busy, onUploadingChange]);
+  const { isUploading, uploadError, handleUpload, removePhoto } = uploads.photo;
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -69,12 +71,19 @@ export function StepDetails({
         onUpload={handleUpload}
         onRemove={removePhoto}
       />
-      <VoiceField recorder={voice} />
+      {photoExtra}
+      <VoiceField recorder={uploads.voice} />
       <ReactionsToggle
         enabled={state.reactionsEnabled ?? true}
         onChange={(reactionsEnabled) => update({ reactionsEnabled })}
       />
-      <p className="text-center text-[13px] text-[#4B4766]">Your link works for 24 hours.</p>
+      <KeepForField
+        value={state.keep ?? DEFAULT_KEEP}
+        onChange={(keep) => update({ keep })}
+        error={errors.keep}
+        hasPhoto={state.photos.length > 0}
+        hasVoice={Boolean(state.voice)}
+      />
     </div>
   );
 }

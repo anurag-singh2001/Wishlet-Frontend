@@ -52,11 +52,12 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-export function createParticles(kind: ParticleKind, custom = false): Particle[] {
+/** `scale` is the "how much" slider of a custom wish; 1 is the usual number. */
+export function createParticles(kind: ParticleKind, custom = false, scale = 1): Particle[] {
   if (kind === "none") return [];
   const rand = mulberry32(20240607);
   const colors = (custom && CUSTOM_COLORS[kind]) || COLORS[kind];
-  const count = kind === "confetti" ? 70 : 34;
+  const count = Math.round((kind === "confetti" ? 70 : 34) * scale);
   return Array.from({ length: count }, () => {
     // Prefer the side bands so the centre text stays readable.
     const edge = rand() < 0.6;

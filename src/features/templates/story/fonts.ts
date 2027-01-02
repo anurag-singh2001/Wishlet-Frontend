@@ -57,6 +57,8 @@ const CUSTOM_FONTS: Record<FontId, { display: StoryFontFamily; body: StoryFontFa
   handwritten: { display: caveat, body: caveat },
   modern: { display: bricolage, body: bricolage },
   fancy: { display: greatVibes, body: playfair },
+  bold: { display: yeseva, body: playfair },
+  friendly: { display: kalam, body: kalam },
 };
 
 /** `fontFamily` stacks for the custom card. Kalam follows for the Devanagari letters. */
@@ -65,7 +67,8 @@ export function customFamilies(font: FontId): { display: string; body: string; w
   return {
     display: `${display.family}, ${KALAM}`,
     body: `${body.family}, ${KALAM}`,
-    weight: display === greatVibes ? 400 : 700,
+    // These two come in one weight only.
+    weight: display === greatVibes || display === yeseva ? 400 : 700,
   };
 }
 

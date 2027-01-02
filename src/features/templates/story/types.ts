@@ -1,3 +1,4 @@
+import type { Measure } from "../custom/word-fit";
 import type { HindiShaper } from "./hindi-shaper";
 
 export interface StoryCardProps {
@@ -10,6 +11,8 @@ export interface StoryCardProps {
   theme?: unknown;
   /** Draws joined Hindi letters; set when the wish has any. */
   hindi?: HindiShaper;
+  /** Real text widths of a "Make your own" wish's heading font. */
+  measure?: Measure;
   /** Reveal stage 0-4 for the animated story; undefined shows everything. */
   reveal?: number;
 }

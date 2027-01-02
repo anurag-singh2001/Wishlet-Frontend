@@ -1,61 +1,65 @@
-import React from "react";
+import React, { useId } from "react";
 
 export interface Choice<T extends string> {
   id: T;
   label: string;
-  hint?: string;
-  /** Small drawing above (or, in rows, beside) the label. */
+  /** Small drawing above the label. */
   art?: React.ReactNode;
 }
 
 interface ChoiceGroupProps<T extends string> {
   label: string;
-  /** Show the label as a heading; otherwise it is only for screen readers. */
-  heading?: boolean;
-  choices: Choice<T>[];
+  choices: readonly Choice<T>[];
   value: T | null;
   onChange: (id: T) => void;
-  columns: string;
-  /** Art and text side by side, for choices with a hint. */
-  row?: boolean;
+  /** Grid classes for tiles; left out, the choices are pills. */
+  columns?: string;
 }
 
-/** One set of look choices. */
+const FOCUS =
+  "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand";
+
+function look(tile: boolean, selected: boolean): string {
+  if (tile) {
+    // One ring colour at a time: with both classes the stylesheet's order would pick.
+    const ring = selected ? "bg-brand-soft ring-2 ring-brand" : "bg-surface ring-1 ring-hairline";
+    return `min-h-12 w-full flex-col justify-center gap-1.5 rounded-2xl px-1 py-2 text-center text-[13px] text-ink ring-inset ${ring}`;
+  }
+  const fill = selected ? "bg-brand text-white" : "bg-surface text-ink ring-1 ring-hairline";
+  return `min-h-11 min-w-11 justify-center rounded-full px-4 text-sm ${fill}`;
+}
+
+/** One set of choices, as real radio buttons: the arrow keys move between them. */
 export function ChoiceGroup<T extends string>({
   label,
-  heading = false,
   choices,
   value,
   onChange,
   columns,
-  row = false,
 }: ChoiceGroupProps<T>): React.ReactElement {
+  const name = useId();
   return (
-    <section className="flex flex-col gap-2.5">
-      {heading && <h2 className="text-sm font-bold text-ink">{label}</h2>}
-      <div role="radiogroup" aria-label={label} className={`grid gap-2.5 ${columns}`}>
-        {choices.map((c) => {
-          const selected = c.id === value;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => onChange(c.id)}
-              className={`flex min-h-12 rounded-2xl p-3 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-                row ? "items-center gap-3.5 text-left" : "flex-col items-center gap-2 text-center"
-              } ${selected ? "bg-brand-soft ring-2 ring-brand" : "bg-surface ring-1 ring-hairline"}`}
-            >
-              {c.art}
-              <span className="flex min-w-0 flex-col">
-                <span className="text-sm font-bold">{c.label}</span>
-                {c.hint && <span className="text-[13px] text-muted">{c.hint}</span>}
-              </span>
-            </button>
-          );
-        })}
+    <fieldset className="min-w-0">
+      <legend className="mb-2 text-sm font-bold text-ink">{label}</legend>
+      <div className={columns ? `grid gap-2 ${columns}` : "flex flex-wrap gap-2"}>
+        {choices.map((c) => (
+          <label
+            key={c.id}
+            className={`relative flex min-w-0 cursor-pointer items-center font-bold ${FOCUS} ${look(Boolean(columns), c.id === value)}`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={c.id}
+              checked={c.id === value}
+              onChange={() => onChange(c.id)}
+              className="sr-only"
+            />
+            {c.art}
+            <span className="max-w-full break-words">{c.label}</span>
+          </label>
+        ))}
       </div>
-    </section>
+    </fieldset>
   );
 }
