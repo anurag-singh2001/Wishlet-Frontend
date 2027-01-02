@@ -78,7 +78,8 @@ function templateWishes(): StoredWish[] {
     occasion,
     content: { recipientName, senderName: "Arjun", message, photos: [], audience: "one" },
     createdAt: new Date(Date.now() - (i + 1) * 3_600_000).toISOString(),
-    expiresAt: new Date(Date.now() + 30 * DAY_MS).toISOString(),
+    // The last one has no end date, as older wishes do.
+    expiresAt: i === SEEDS.length - 1 ? null : new Date(Date.now() + 30 * DAY_MS).toISOString(),
     ownerId: "mock-user",
     deleteToken: "seed-token",
     viewCount: i * 3,

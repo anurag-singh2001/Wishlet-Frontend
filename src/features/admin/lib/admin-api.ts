@@ -1,7 +1,8 @@
 import { API_URL } from "@/lib/api";
 import { authHeaders } from "@/lib/auth-token";
 import type { Branding } from "@/features/site-config/types";
-import type { AdminConfig, AdminStats, AdminWishPage, Catalog, CatalogUpdate } from "../types";
+import type { Reports } from "../report-types";
+import type { AdminConfig, AdminWishPage, Catalog, CatalogUpdate, WishFilter } from "../types";
 
 /** Throws Error("FORBIDDEN"|"UNAUTHORIZED") or Error(message from the API). */
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -37,10 +38,18 @@ export function uploadLogo(file: File): Promise<{ url: string; publicId: string 
   return request("/logo", { method: "POST", body: form });
 }
 
-export const getAdminStats = (days: number): Promise<AdminStats> => request(`/stats?days=${days}`);
+export const getReport = <K extends keyof Reports>(
+  kind: K,
+  from: string,
+  to: string,
+): Promise<Reports[K]> => request(`/insights/${kind}?from=${from}&to=${to}`);
 
-export const getAdminWishes = (q: string, page: number): Promise<AdminWishPage> =>
-  request(`/wishes?q=${encodeURIComponent(q)}&page=${page}`);
+export const getAdminWishes = (
+  q: string,
+  page: number,
+  filter: WishFilter,
+): Promise<AdminWishPage> =>
+  request(`/wishes?q=${encodeURIComponent(q)}&page=${page}&filter=${filter}`);
 
 export const deleteAdminWish = (id: string): Promise<unknown> =>
   request(`/wishes/${id}`, { method: "DELETE" });
